@@ -1,0 +1,36 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "gw-claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY",
+  "accounts": {
+   "gw-": "team-a"
+  },
+  "pricing_per_token": {
+   "input": 1e-05,
+   "cached_input": 1e-06,
+   "output": 5e-05
+  }
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Write the file"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "text": "Done."
+   }
+  ]
+ ]
+}

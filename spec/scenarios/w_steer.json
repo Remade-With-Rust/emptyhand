@@ -1,0 +1,23 @@
+{
+ "provider": "openai-responses",
+ "steerable": true,
+ "config": {
+  "mid_turn_steering": true
+ },
+ "script": [
+  {
+   "output": [
+    {
+     "say": "Working on it."
+    }
+   ],
+   "hold": true,
+   "continue": [
+    {
+     "say": "Bye."
+    }
+   ]
+  }
+ ],
+ "steer": "Also say bye."
+}

@@ -1,0 +1,1 @@
+[harness] this tool call has no result: the agent process stopped before it returned

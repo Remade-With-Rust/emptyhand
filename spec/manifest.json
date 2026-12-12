@@ -1,0 +1,22 @@
+{
+ "upstream": "https://github.com/microsoft/FreeHand",
+ "commit": "50ffa8842478ff61982d1b2b543fe8486412566c",
+ "version": "0.1.5",
+ "files": {
+  "compaction_format.txt": "35e31a845c4384f3f27548fb1302a60088ca2d36dab0e7b1127baff303331be6",
+  "compaction_prefix.txt": "f9e67958bb63d2f538bbf6827b496c6121bc86c56d6a825e46fa72a90e9984a9",
+  "compaction_split_format.txt": "3c960fdf75a9159db658059f6e8a277a4af15e359c23f6a78e7f8c32fd28237b",
+  "compaction_suffix.txt": "7f052d2f136be4fb495d8f286e1213fe42b1c4c5d34d9194667873616085a67a",
+  "compaction_system.txt": "c37b545b3a3af957cccc694ee5195b5f3b8e9fbeaabe2ef1edc42ca9a975c5dc",
+  "default_config.json": "fb31cc8c3aff3c510d629dcfd11a076f5a00def2ae6b68647c8db3ac772cdcb2",
+  "display_note.txt": "6a05d3e55b118c1a81c60f22392679c7262b18b11973ed50ec5e7aabc4afbc6a",
+  "image_removed.txt": "0113ec96a34d51fc12f520cfce44182028bb27aa37616cee883ed003f8d8117e",
+  "interactive_note.txt": "a0029455ecaa5fd5591c86d6125a1a9aaa0521e727275f2f3bbdaa3cc89724ef",
+  "no_result.txt": "fd0d6d22b77fcfa586012c166975da28bbee3bc49adffdd002b10bc30b217f63",
+  "pricing.json": "b1cd5b3eb26d62046eb1d8069a77e660778190d57c2877d6ca808c21ada707ff",
+  "progress_prompt.txt": "09b753398feb13122e8a2b08e3d81a4c478489f8443d6a9851be0fd5e66836be",
+  "progress_reminder.txt": "772fac37ff02c4a8fef046bfede2eb73a6364fa994dc043c842ff430b213a7e5",
+  "prompt.md": "aea7a9a804c2c1fa32fc42b90b36dd4cc49cc320afddf1f8ea624766e010802c",
+  "tool_specs.json": "ea8abe2f7d9c50a1122bf9c67519f500b1abbfe483a9e35e360293cecf1f1e4f"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "base": "c_text_and_calls",
+ "then": [
+  {
+   "message": "Append world.",
+   "script": [
+    {
+     "tool_calls": [
+      {
+       "name": "bash",
+       "args": {
+        "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+        "description": "Append a line"
+       }
+      }
+     ]
+    },
+    {
+     "content": "Appended a second line."
+    }
+   ]
+  }
+ ]
+}

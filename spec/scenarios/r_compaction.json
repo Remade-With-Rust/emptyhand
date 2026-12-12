@@ -1,0 +1,54 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "compaction": {
+   "enabled": true,
+   "threshold_tokens": 600,
+   "keep_recent_tokens": 10
+  }
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo first",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo second",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "## Goal\nCreate hello.txt\n## Progress\nRan two commands."
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ],
+  [
+   {
+    "say": "extra"
+   }
+  ],
+  [
+   {
+    "say": "extra"
+   }
+  ]
+ ]
+}

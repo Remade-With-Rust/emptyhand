@@ -1,0 +1,6 @@
+# H-03: the toolchain every build and CI job uses. Raise it deliberately, in its own commit, with clippy clean.
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

@@ -1,0 +1,26 @@
+{
+ "base": "r_basic",
+ "then": [
+  {
+   "message": "Now append a second line saying world.",
+   "script": [
+    [
+     {
+      "call": {
+       "name": "bash",
+       "args": {
+        "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+        "description": "Append a line"
+       }
+      }
+     }
+    ],
+    [
+     {
+      "say": "Appended a second line."
+     }
+    ]
+   ]
+  }
+ ]
+}

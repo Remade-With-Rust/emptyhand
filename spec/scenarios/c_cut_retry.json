@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "content": "Hello",
+   "cut": true
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

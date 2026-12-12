@@ -1,0 +1,46 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo x",
+      "description": "Run a command",
+      "timeout_s": "abc"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo y",
+      "description": "Run a command",
+      "timeout_s": 0
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo z",
+      "description": "Run a command",
+      "timeout_s": "90000"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

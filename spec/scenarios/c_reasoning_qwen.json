@@ -1,0 +1,24 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "qwen3-8b"
+ },
+ "script": [
+  {
+   "reasoning": "I should list files.",
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "ls",
+      "description": "Run a command"
+     }
+    }
+   ]
+  },
+  {
+   "reasoning": "Done thinking.",
+   "content": "Done."
+  }
+ ]
+}

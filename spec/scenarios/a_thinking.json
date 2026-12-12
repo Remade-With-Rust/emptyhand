@@ -1,0 +1,39 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "thinking": "I should write the file.",
+    "signature": "sigA"
+   },
+   {
+    "text": "Writing it."
+   },
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Write the file"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "thinking": "Done now.",
+    "signature": "sigB"
+   },
+   {
+    "text": "Done."
+   }
+  ]
+ ]
+}

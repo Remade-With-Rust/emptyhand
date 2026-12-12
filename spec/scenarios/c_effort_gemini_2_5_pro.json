@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "gemini-2.5-pro",
+  "reasoning_effort": "high"
+ },
+ "script": [
+  {
+   "content": "Done."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "reasoning_effort": "low",
+  "reasoning_summary": "auto",
+  "service_tier": "priority",
+  "max_output_tokens": 2000,
+  "parallel_tool_calls": false,
+  "prompt_cache_key": false,
+  "accounts": {
+   "gw-": "team-a"
+  },
+  "model": "gw-gpt-6-astra"
+ },
+ "script": [
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,27 @@
+[package]
+name = "emptyhand-core"
+description = "The Emptyhand agent loop: one bash tool, a short prompt, a transcript the model edits"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+emptyhand-api = { workspace = true }
+emptyhand-providers = { workspace = true }
+base64 = "0.23.1"
+fastrand = "2.5.0"
+jiff = "1.1.1"
+process-wrap = { version = "11.1.0", features = ["std"] }
+serde = "1.0.230"
+serde_json = { workspace = true }
+sha2 = "0.11.3"
+uuid = { version = "1.29.3", features = ["v4"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+emptyhand-testkit = { workspace = true }

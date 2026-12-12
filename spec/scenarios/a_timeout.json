@@ -1,0 +1,29 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY",
+  "bash_timeout_s": 1
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "sleep 30",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "text": "Done."
+   }
+  ]
+ ]
+}

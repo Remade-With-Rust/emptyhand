@@ -1,0 +1,22 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  {
+   "http_error": 400,
+   "body": {
+    "type": "error",
+    "error": {
+     "type": "invalid_request_error",
+     "message": "prompt is too long: 210000 tokens > 200000 maximum"
+    }
+   }
+  }
+ ]
+}

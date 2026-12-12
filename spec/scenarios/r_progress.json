@@ -1,0 +1,79 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "progress_updates": true
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 0",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 1",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 2",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 3",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 4",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 5",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "minimax-m3",
+  "reasoning_effort": "high"
+ },
+ "script": [
+  {
+   "content": "Done."
+  }
+ ]
+}

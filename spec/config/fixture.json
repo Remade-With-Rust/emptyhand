@@ -1,0 +1,992 @@
+{
+ "new_config": {
+  "empty": {
+   "provider": "openai-responses",
+   "model": "gpt-6.1-sol",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 500000
+  },
+  "interactive": {
+   "provider": "openai-responses",
+   "model": "gpt-6.1-sol",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "max_turns": null,
+   "reasoning_summary": "auto",
+   "progress_updates": true,
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 500000
+  },
+  "anthropic_default": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "ANTHROPIC_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.anthropic.com",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 1000000
+  },
+  "chat_settings": {
+   "provider": "openai-chat",
+   "model": "qwen3",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://127.0.0.1:8080/v1",
+   "context_window": 32768,
+   "bash_timeout_s": 90,
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": 32768,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   }
+  },
+  "chat_settings_override_responses": {
+   "provider": "openai-responses",
+   "model": "gpt-6.1-sol",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "bash_timeout_s": 90,
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 500000
+  },
+  "gateway_claude": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "api_key",
+   "api_key_env": "GW_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://127.0.0.1:4000",
+   "accounts": {
+    "gw-": "team-a"
+   },
+   "gateway": {
+    "api_base": "http://127.0.0.1:4000/v1",
+    "api_key_env": "GW_KEY",
+    "accounts": {
+     "gw-": "team-a"
+    }
+   },
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 1000000
+  },
+  "gateway_gpt": {
+   "provider": "openai-responses",
+   "model": "gw-gpt-6-astra",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "api_key",
+   "api_key_env": "GW_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://127.0.0.1:4000/v1",
+   "accounts": {
+    "gw-": "team-a"
+   },
+   "gateway": {
+    "api_base": "http://127.0.0.1:4000/v1",
+    "api_key_env": "GW_KEY",
+    "accounts": {
+     "gw-": "team-a"
+    }
+   },
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 272000
+  },
+  "gateway_gemini": {
+   "provider": "openai-chat",
+   "model": "gemini-4-neon",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "api_key",
+   "api_key_env": "GW_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://127.0.0.1:4000/v1",
+   "accounts": {
+    "gw-": "team-a"
+   },
+   "gateway": {
+    "api_base": "http://127.0.0.1:4000/v1",
+    "api_key_env": "GW_KEY",
+    "accounts": {
+     "gw-": "team-a"
+    }
+   },
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 1048576
+  },
+  "gateway_with_anthropic_base": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "api_key",
+   "api_key_env": "GW_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://127.0.0.1:4001",
+   "accounts": {
+    "gw-": "team-a"
+   },
+   "gateway": {
+    "api_base": "http://127.0.0.1:4000/v1",
+    "api_key_env": "GW_KEY",
+    "accounts": {
+     "gw-": "team-a"
+    },
+    "anthropic_api_base": "http://127.0.0.1:4001"
+   },
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 1000000
+  },
+  "gateway_provider_override": {
+   "provider": "openai-chat",
+   "model": null,
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": null,
+   "api_base": "http://y/v1"
+  },
+  "model_options": {
+   "provider": "openai-responses",
+   "model": "gpt-6-astra",
+   "reasoning_effort": "low",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "model_options": {
+    "gpt-6-astra": {
+     "reasoning_effort": "low",
+     "max_output_tokens": 9000
+    }
+   },
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 272000,
+   "max_output_tokens": 9000,
+   "request_extra": null,
+   "service_tier": null
+  },
+  "model_options_other": {
+   "provider": "openai-responses",
+   "model": "gpt-6-luna",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "model_options": {
+    "gpt-6-astra": {
+     "reasoning_effort": "low"
+    }
+   },
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 272000,
+   "max_output_tokens": null,
+   "request_extra": null,
+   "service_tier": null
+  },
+  "effort_fit": {
+   "provider": "anthropic",
+   "model": "claude-haiku-4-5",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "ANTHROPIC_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.anthropic.com",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "xhigh",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 200000
+  },
+  "effort_override": {
+   "provider": "openai-responses",
+   "model": "gpt-6-astra",
+   "reasoning_effort": "low",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "none",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 272000
+  },
+  "models_cache_window": {
+   "provider": "openai-chat",
+   "model": "custom-1",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "http://z/v1",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 77777
+  },
+  "unknown_model": {
+   "provider": "openai-responses",
+   "model": "my-own-model",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "gateway": null,
+   "connection_id": "current",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": null
+  },
+  "active_connection": {
+   "provider": "openai-responses",
+   "model": "gpt-6.1-sol",
+   "reasoning_effort": "high",
+   "workdir": "<WORK>",
+   "auth": "auto",
+   "api_key_env": "OPENAI_API_KEY",
+   "retry_budget_s": null,
+   "api_base": "https://api.openai.com/v1",
+   "gateway": null,
+   "connection_id": "abc",
+   "model_defaults": {
+    "reasoning_effort": "high",
+    "context_window": null,
+    "max_output_tokens": null,
+    "request_extra": null,
+    "service_tier": null
+   },
+   "context_window": 500000
+  }
+ },
+ "service_settings": [
+  {
+   "service": "bedrock",
+   "result": {
+    "api_base": "https://bedrock-runtime.us-east-1.amazonaws.com/anthropic",
+    "api_key_env": "AWS_BEARER_TOKEN_BEDROCK",
+    "model": "global.anthropic.claude-opus-5-5"
+   },
+   "offered": {
+    "region": "us-east-1"
+   }
+  },
+  {
+   "service": "bedrock",
+   "places": {
+    "region": "eu-west-2"
+   },
+   "result": {
+    "api_base": "https://bedrock-runtime.eu-west-2.amazonaws.com/anthropic",
+    "api_key_env": "AWS_BEARER_TOKEN_BEDROCK",
+    "model": "global.anthropic.claude-opus-5-5"
+   },
+   "offered": {
+    "region": "us-east-1"
+   }
+  },
+  {
+   "service": "bedrock",
+   "places": {
+    "region": "nope"
+   },
+   "result": {
+    "error": "'nope' is not a region name like us-east-1."
+   },
+   "offered": null
+  },
+  {
+   "service": "bedrock-openai",
+   "env": {
+    "AWS_REGION": "ap-southeast-1"
+   },
+   "result": {
+    "api_base": "https://bedrock-runtime.ap-southeast-1.amazonaws.com/openai/v1",
+    "api_key_env": "AWS_BEARER_TOKEN_BEDROCK",
+    "model": "openai.gpt-oss-120b-1:0"
+   },
+   "offered": {
+    "region": "ap-southeast-1"
+   }
+  },
+  {
+   "service": "azure",
+   "places": {
+    "resource": "my-res"
+   },
+   "model": "my-deploy",
+   "result": {
+    "api_base": "https://my-res.openai.azure.com/openai/v1",
+    "api_key_env": "AZURE_OPENAI_API_KEY",
+    "model": "my-deploy"
+   },
+   "offered": {
+    "resource": ""
+   }
+  },
+  {
+   "service": "azure",
+   "result": {
+    "error": "Enter a resource name like my-resource."
+   },
+   "offered": null
+  },
+  {
+   "service": "azure-claude",
+   "places": {
+    "resource": "team-x"
+   },
+   "result": {
+    "api_base": "https://team-x.services.ai.azure.com/anthropic",
+    "api_key_env": "ANTHROPIC_FOUNDRY_API_KEY",
+    "model": "claude-opus-5-5"
+   },
+   "offered": {
+    "resource": ""
+   }
+  },
+  {
+   "service": "vertex",
+   "places": {
+    "project": "my-project-1"
+   },
+   "result": {
+    "api_base": "https://aiplatform.googleapis.com/v1/projects/my-project-1/locations/global/endpoints/openapi",
+    "model": "google/gemini-4-neon",
+    "auth": "google"
+   },
+   "offered": {
+    "project": ""
+   }
+  },
+  {
+   "service": "vertex-claude",
+   "env": {
+    "GOOGLE_CLOUD_PROJECT": "env-project"
+   },
+   "result": {
+    "api_base": "https://aiplatform.googleapis.com/v1/projects/env-project/locations/global",
+    "model": "claude-opus-5-5",
+    "auth": "google"
+   },
+   "offered": {
+    "project": "env-project"
+   }
+  },
+  {
+   "service": "openrouter",
+   "result": {
+    "api_base": "https://openrouter.ai/api/v1",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "model": "anthropic/claude-opus-5.5"
+   },
+   "offered": {}
+  },
+  {
+   "service": "openai",
+   "result": {},
+   "offered": {}
+  },
+  {
+   "service": "mistral",
+   "model": "codestral-x",
+   "result": {
+    "api_base": "https://api.mistral.ai/v1",
+    "api_key_env": "MISTRAL_API_KEY",
+    "model": "codestral-x"
+   },
+   "offered": {}
+  }
+ ],
+ "service_of": [
+  {
+   "provider": "anthropic",
+   "api_base": "https://bedrock-runtime.eu-west-2.amazonaws.com/anthropic",
+   "result": "bedrock"
+  },
+  {
+   "provider": "openai-chat",
+   "api_base": "https://openrouter.ai/api/v1",
+   "result": "openrouter"
+  },
+  {
+   "provider": "openai-chat",
+   "api_base": "https://openrouter.ai/api/v1/",
+   "result": "openrouter"
+  },
+  {
+   "provider": "openai-responses",
+   "api_base": "https://api.openai.com/v1",
+   "result": "openai"
+  },
+  {
+   "provider": "anthropic",
+   "api_base": "https://api.anthropic.com",
+   "result": "anthropic"
+  },
+  {
+   "provider": "openai-responses",
+   "api_base": "https://my-res.openai.azure.com/openai/v1",
+   "result": "azure"
+  },
+  {
+   "provider": "openai-chat",
+   "api_base": "http://127.0.0.1:8080/v1",
+   "result": null
+  },
+  {
+   "provider": "anthropic",
+   "api_base": "https://aiplatform.googleapis.com/v1/projects/my-project-1/locations/global",
+   "result": "vertex-claude"
+  },
+  {
+   "provider": "openai-chat",
+   "api_base": "https://bedrock-runtime.evil.com/openai/v1",
+   "result": null
+  }
+ ],
+ "set_default_provider": {
+  "fresh_anthropic": [
+   {
+    "dropped": [],
+    "settings": {
+     "connections": {
+      "current": {
+       "name": "OpenAI",
+       "config": {}
+      },
+      "<ID1>": {
+       "name": "Anthropic",
+       "config": {
+        "provider": "anthropic"
+       }
+      }
+     },
+     "active_connection": "<ID1>",
+     "provider": "anthropic"
+    }
+   }
+  ],
+  "chat_then_back": [
+   {
+    "dropped": [],
+    "settings": {
+     "bash_timeout_s": 30,
+     "connections": {
+      "current": {
+       "name": "OpenAI",
+       "config": {
+        "model": "gpt-6-astra"
+       }
+      },
+      "<ID1>": {
+       "name": "OpenRouter",
+       "config": {
+        "provider": "openai-chat",
+        "api_base": "https://openrouter.ai/api/v1",
+        "api_key_env": "OPENROUTER_API_KEY",
+        "model": "anthropic/claude-opus-5.5"
+       }
+      }
+     },
+     "active_connection": "<ID1>",
+     "provider": "openai-chat",
+     "api_base": "https://openrouter.ai/api/v1",
+     "api_key_env": "OPENROUTER_API_KEY",
+     "model": "anthropic/claude-opus-5.5"
+    }
+   },
+   {
+    "dropped": [
+     "model",
+     "api_base",
+     "api_key_env"
+    ],
+    "settings": {
+     "bash_timeout_s": 30,
+     "connections": {
+      "current": {
+       "name": "OpenAI",
+       "config": {
+        "model": "gpt-6-astra"
+       }
+      },
+      "<ID1>": {
+       "name": "OpenRouter",
+       "config": {
+        "provider": "openai-chat",
+        "model": "anthropic/claude-opus-5.5",
+        "api_base": "https://openrouter.ai/api/v1",
+        "api_key_env": "OPENROUTER_API_KEY"
+       }
+      }
+     },
+     "active_connection": "current",
+     "model": "gpt-6-astra",
+     "provider": "openai-responses"
+    }
+   }
+  ],
+  "same_twice": [
+   {
+    "dropped": [],
+    "settings": {
+     "connections": {
+      "current": {
+       "name": "Anthropic",
+       "config": {
+        "provider": "anthropic"
+       }
+      }
+     },
+     "active_connection": "current",
+     "provider": "anthropic"
+    }
+   },
+   {
+    "dropped": [],
+    "settings": {
+     "connections": {
+      "current": {
+       "name": "Anthropic",
+       "config": {
+        "provider": "anthropic"
+       }
+      }
+     },
+     "active_connection": "current",
+     "provider": "anthropic"
+    }
+   }
+  ]
+ },
+ "model_efforts": [
+  {
+   "config": {
+    "api_base": "https://api.openai.com/v1"
+   },
+   "model": "gpt-6-astra",
+   "result": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  },
+  {
+   "config": {
+    "api_base": "https://api.anthropic.com"
+   },
+   "model": "claude-haiku-4-5",
+   "result": [
+    "none",
+    "high"
+   ]
+  },
+  {
+   "config": {
+    "api_base": "https://api.anthropic.com"
+   },
+   "model": "claude-opus-5-5",
+   "result": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  },
+  {
+   "config": {
+    "api_base": "http://127.0.0.1:4000/v1"
+   },
+   "model": "anything",
+   "result": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  },
+  {
+   "config": {},
+   "model": "gpt-6-astra",
+   "result": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  },
+  {
+   "config": {
+    "api_base": "https://openrouter.ai/api/v1"
+   },
+   "model": "anthropic/claude-opus-5.5",
+   "result": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  }
+ ],
+ "fit_effort": [
+  {
+   "effort": "max",
+   "efforts": [
+    "low",
+    "medium",
+    "high"
+   ],
+   "result": "high"
+  },
+  {
+   "effort": "none",
+   "efforts": [
+    "low",
+    "high"
+   ],
+   "result": "low"
+  },
+  {
+   "effort": "medium",
+   "efforts": [],
+   "result": "medium"
+  },
+  {
+   "effort": "xhigh",
+   "efforts": [
+    "none",
+    "high"
+   ],
+   "result": "high"
+  },
+  {
+   "effort": "bogus",
+   "efforts": [
+    "low",
+    "high",
+    "max"
+   ],
+   "result": "high"
+  },
+  {
+   "effort": "low",
+   "efforts": [
+    "low",
+    "medium"
+   ],
+   "result": "low"
+  }
+ ],
+ "sync_catalog": {
+  "catalog": {
+   "openai": {
+    "api": "https://api.openai.com/v1",
+    "models": {
+     "gpt-test-1": {
+      "name": "GPT Test 1",
+      "limit": {
+       "context": 400000,
+       "output": 128000
+      },
+      "modalities": {
+       "input": [
+        "text",
+        "image"
+       ]
+      },
+      "reasoning": true,
+      "reasoning_options": [
+       {
+        "type": "effort",
+        "values": [
+         "low",
+         "medium",
+         "high"
+        ]
+       }
+      ],
+      "cost": {
+       "input": 1.25,
+       "output": 10,
+       "cache_read": 0.125
+      }
+     },
+     "plain-1": {
+      "name": "Plain",
+      "limit": {
+       "context": 8192
+      },
+      "reasoning_options": []
+     }
+    }
+   },
+   "anthropic": {
+    "models": {
+     "claude-test-9": {
+      "name": "Claude Test 9",
+      "limit": {
+       "context": 1000000,
+       "output": 64000
+      },
+      "reasoning_options": [
+       {
+        "type": "toggle"
+       }
+      ],
+      "cost": {
+       "input": 5,
+       "output": 25,
+       "cache_read": 0.5,
+       "cache_write": 6.25
+      }
+     }
+    }
+   },
+   "openrouter": {
+    "api": "https://openrouter.ai/api/v1",
+    "models": {
+     "vendor/gpt-test-1": {
+      "limit": {
+       "context": 200000,
+       "output": 64000
+      }
+     },
+     "other/thing": {
+      "limit": {
+       "context": 32000
+      }
+     }
+    }
+   }
+  },
+  "updated": 6,
+  "models_json": {
+   "fetched": "<TIME>",
+   "catalog_synced": "<TIME>",
+   "models": {
+    "keep-me": {
+     "context_window": 5
+    },
+    "claude-test-9": {
+     "context_window": 1000000,
+     "max_output_tokens": 64000,
+     "display_name": "Claude Test 9",
+     "pricing": {
+      "input": 5e-06,
+      "cached_input": 5e-07,
+      "cache_write": 6.25e-06,
+      "output": 2.5e-05
+     }
+    },
+    "gpt-test-1": {
+     "context_window": 400000,
+     "max_output_tokens": 128000,
+     "input_modalities": [
+      "image",
+      "text"
+     ],
+     "reasoning": true,
+     "display_name": "GPT Test 1",
+     "pricing": {
+      "input": 1.25e-06,
+      "cached_input": 1.25e-07,
+      "cache_write": 1.25e-06,
+      "output": 1e-05
+     }
+    },
+    "other/thing": {
+     "context_window": 32000
+    },
+    "plain-1": {
+     "context_window": 8192,
+     "display_name": "Plain"
+    },
+    "thing": {
+     "context_window": 32000
+    },
+    "vendor/gpt-test-1": {
+     "context_window": 200000,
+     "max_output_tokens": 64000
+    }
+   },
+   "efforts": {
+    "anthropic": {
+     "claude-test-9": "none high"
+    },
+    "api.openai.com": {
+     "gpt-test-1": "low medium high",
+     "plain-1": ""
+    }
+   }
+  }
+ },
+ "after_sync": {
+  "context_window": {
+   "gpt-test-1": 400000,
+   "vendor/gpt-test-1": 200000,
+   "claude-test-9": 1000000,
+   "keep-me": 5,
+   "thing": 32000
+  },
+  "efforts": [
+   [
+    "low",
+    "medium",
+    "high"
+   ],
+   [
+    "none",
+    "high"
+   ],
+   []
+  ]
+ }
+}

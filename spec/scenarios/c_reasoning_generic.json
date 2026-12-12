@@ -1,0 +1,20 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "reasoning": "I should list files.",
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "ls",
+      "description": "Run a command"
+     }
+    }
+   ]
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

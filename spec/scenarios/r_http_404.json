@@ -1,0 +1,14 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "http_error": 404,
+   "body": {
+    "error": {
+     "message": "The model fake does not exist",
+     "code": "model_not_found"
+    }
+   }
+  }
+ ]
+}

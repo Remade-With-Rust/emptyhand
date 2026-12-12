@@ -1,0 +1,16 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "tool_calls": [
+    {
+     "name": "bash",
+     "raw_args": "{\"command\": "
+    }
+   ]
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

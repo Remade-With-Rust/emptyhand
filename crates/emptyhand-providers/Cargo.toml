@@ -1,0 +1,23 @@
+[package]
+name = "emptyhand-providers"
+description = "Emptyhand's model providers: OpenAI Responses, Chat Completions and Anthropic Messages over HTTP and server-sent events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+base64 = "0.23.1"
+emptyhand-api = { workspace = true }
+getrandom = "0.4.4"
+jiff = "1.1.1"
+rustls = "0.23.48"
+rustls-platform-verifier = "0.7.1"
+serde_json = { workspace = true }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+
+[lints]
+workspace = true

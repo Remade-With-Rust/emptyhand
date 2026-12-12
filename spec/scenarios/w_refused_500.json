@@ -1,0 +1,15 @@
+{
+ "provider": "openai-responses",
+ "steerable": true,
+ "config": {
+  "mid_turn_steering": true
+ },
+ "script": [
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ],
+ "ws_refuse": 500
+}

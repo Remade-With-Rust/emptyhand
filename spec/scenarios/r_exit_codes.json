@@ -1,0 +1,43 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "exit 3",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "true",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo out; echo err 1>&2; exit 1",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

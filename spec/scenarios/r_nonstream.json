@@ -1,0 +1,24 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "stream": false
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

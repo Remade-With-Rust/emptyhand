@@ -1,0 +1,29 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf 'héllo — 日本' > u.txt && cat u.txt",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "text": "Wrote ünïcode ✓"
+   }
+  ]
+ ],
+ "task": "Write u.txt with héllo — 日本\n"
+}

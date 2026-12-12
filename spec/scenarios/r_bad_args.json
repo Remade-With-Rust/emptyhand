@@ -1,0 +1,46 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "description": "nothing"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "raw_args": "{\"command\": \"echo"
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "bash",
+     "raw_args": "[1, 2]"
+    }
+   }
+  ],
+  [
+   {
+    "call": {
+     "name": "python",
+     "args": {
+      "code": "print(1)"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

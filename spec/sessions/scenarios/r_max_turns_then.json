@@ -1,0 +1,26 @@
+{
+ "base": "r_max_turns",
+ "then": [
+  {
+   "message": "Carry on.",
+   "script": [
+    [
+     {
+      "call": {
+       "name": "bash",
+       "args": {
+        "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+        "description": "Append a line"
+       }
+      }
+     }
+    ],
+    [
+     {
+      "say": "Appended a second line."
+     }
+    ]
+   ]
+  }
+ ]
+}

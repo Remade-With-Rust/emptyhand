@@ -1,0 +1,21 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Created hello.txt."
+   }
+  ]
+ ]
+}

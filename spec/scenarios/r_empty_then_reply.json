@@ -1,0 +1,11 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

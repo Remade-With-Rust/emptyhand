@@ -1,0 +1,73 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # H-40: every Monday, so a new advisory against a locked dependency fails a run
+
+# H-37: least privilege. No job writes to the repository.
+permissions:
+  contents: read
+
+# Actions are pinned by commit; the comment names the release. Dependabot proposes updates.
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - name: Build
+        run: cargo build --workspace --locked
+      - name: Test (frozen text, replay of the 98 recorded sessions, unit and regression tests)
+        run: cargo test --workspace --locked
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: The JSON patch reached the whole graph
+        shell: bash
+        run: cargo tree -i serde_json | head -1 | grep -q rusty_json_turbo
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          manifest-path: crates/emptyhand-web/Cargo.toml
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        with:
+          manifest-path: crates/emptyhand-desktop/Cargo.toml
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install
+      - run: cargo install cargo-audit --locked --version 0.22.2
+      - name: Advisories (ignores are dated, in .cargo/audit.toml and deny.toml)
+        run: |
+          cargo audit --deny warnings
+          cargo audit --deny warnings --file crates/emptyhand-web/Cargo.lock
+          cargo audit --deny warnings --file crates/emptyhand-desktop/Cargo.lock
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install
+      - name: Clippy, the page (wasm32)
+        working-directory: crates/emptyhand-web
+        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings

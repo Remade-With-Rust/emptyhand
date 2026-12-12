@@ -1,0 +1,29 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 1",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  {
+   "http_error": 400,
+   "body": {
+    "error": {
+     "message": "The encrypted content for item rs0 could not be verified."
+    }
+   }
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

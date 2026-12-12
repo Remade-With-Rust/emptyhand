@@ -1,0 +1,34 @@
+{
+ "provider": "openai-responses",
+ "task": "Create hello.txt containing hello. Requirement 0: keep the file plain ASCII and end it with a newline. Requirement 1: keep the file plain ASCII and end it with a newline. Requirement 2: keep the file plain ASCII and end it with a newline. Requirement 3: keep the file plain ASCII and end it with a newline. Requirement 4: keep the file plain ASCII and end it with a newline. Requirement 5: keep the file plain ASCII and end it with a newline. Requirement 6: keep the file plain ASCII and end it with a newline. Requirement 7: keep the file plain ASCII and end it with a newline. Requirement 8: keep the file plain ASCII and end it with a newline. Requirement 9: keep the file plain ASCII and end it with a newline. Requirement 10: keep the file plain ASCII and end it with a newline. Requirement 11: keep the file plain ASCII and end it with a newline. Requirement 12: keep the file plain ASCII and end it with a newline. Requirement 13: keep the file plain ASCII and end it with a newline. Requirement 14: keep the file plain ASCII and end it with a newline. Requirement 15: keep the file plain ASCII and end it with a newline. Requirement 16: keep the file plain ASCII and end it with a newline. Requirement 17: keep the file plain ASCII and end it with a newline. Requirement 18: keep the file plain ASCII and end it with a newline. Requirement 19: keep the file plain ASCII and end it with a newline. Requirement 20: keep the file plain ASCII and end it with a newline. Requirement 21: keep the file plain ASCII and end it with a newline. Requirement 22: keep the file plain ASCII and end it with a newline. Requirement 23: keep the file plain ASCII and end it with a newline. Requirement 24: keep the file plain ASCII and end it with a newline. Requirement 25: keep the file plain ASCII and end it with a newline. Requirement 26: keep the file plain ASCII and end it with a newline. Requirement 27: keep the file plain ASCII and end it with a newline. Requirement 28: keep the file plain ASCII and end it with a newline. Requirement 29: keep the file plain ASCII and end it with a newline. Requirement 30: keep the file plain ASCII and end it with a newline. Requirement 31: keep the file plain ASCII and end it with a newline. Requirement 32: keep the file plain ASCII and end it with a newline. Requirement 33: keep the file plain ASCII and end it with a newline. Requirement 34: keep the file plain ASCII and end it with a newline. Requirement 35: keep the file plain ASCII and end it with a newline. Requirement 36: keep the file plain ASCII and end it with a newline. Requirement 37: keep the file plain ASCII and end it with a newline. Requirement 38: keep the file plain ASCII and end it with a newline. Requirement 39: keep the file plain ASCII and end it with a newline. Requirement 40: keep the file plain ASCII and end it with a newline. Requirement 41: keep the file plain ASCII and end it with a newline. Requirement 42: keep the file plain ASCII and end it with a newline. Requirement 43: keep the file plain ASCII and end it with a newline. Requirement 44: keep the file plain ASCII and end it with a newline. Requirement 45: keep the file plain ASCII and end it with a newline. Requirement 46: keep the file plain ASCII and end it with a newline. Requirement 47: keep the file plain ASCII and end it with a newline. Requirement 48: keep the file plain ASCII and end it with a newline. Requirement 49: keep the file plain ASCII and end it with a newline. Requirement 50: keep the file plain ASCII and end it with a newline. Requirement 51: keep the file plain ASCII and end it with a newline. Requirement 52: keep the file plain ASCII and end it with a newline. Requirement 53: keep the file plain ASCII and end it with a newline. Requirement 54: keep the file plain ASCII and end it with a newline. Requirement 55: keep the file plain ASCII and end it with a newline. Requirement 56: keep the file plain ASCII and end it with a newline. Requirement 57: keep the file plain ASCII and end it with a newline. Requirement 58: keep the file plain ASCII and end it with a newline. Requirement 59: keep the file plain ASCII and end it with a newline.\n",
+ "config": {
+  "compaction": {
+   "enabled": true,
+   "threshold_tokens": 600,
+   "keep_recent_tokens": 10
+  }
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Write the file"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Create hello.txt with hello; plain ASCII, trailing newline."
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

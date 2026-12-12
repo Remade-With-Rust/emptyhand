@@ -1,0 +1,22 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "http_error": 429,
+   "body": {
+    "error": {
+     "message": "slow down",
+     "code": "rate_limit_exceeded"
+    }
+   },
+   "headers": {
+    "Retry-After": "0"
+   }
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

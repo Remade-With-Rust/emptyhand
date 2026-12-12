@@ -1,0 +1,13 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "cut": true
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

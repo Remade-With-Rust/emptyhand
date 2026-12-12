@@ -1,0 +1,33 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "say": "Two at once."
+   },
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo one",
+      "description": "Run a command"
+     }
+    }
+   },
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo two",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "output": [
+    {
+     "say": "Partial"
+    }
+   ],
+   "status": "incomplete",
+   "incomplete_details": {
+    "reason": "max_output_tokens"
+   }
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

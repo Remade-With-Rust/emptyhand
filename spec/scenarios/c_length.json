@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "content": "Partial",
+   "finish": "length"
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

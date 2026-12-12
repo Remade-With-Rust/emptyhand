@@ -1,0 +1,11 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "stream_error": {
+    "code": "server_overloaded",
+    "message": "busy"
+   }
+  }
+ ]
+}

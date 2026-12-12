@@ -1,0 +1,25 @@
+{
+ "provider": "openai-responses",
+ "task": "Read notes.txt and say what it says.\n",
+ "files": {
+  "notes.txt": "the notes\n"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "cat notes.txt",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "It says: the notes."
+   }
+  ]
+ ]
+}

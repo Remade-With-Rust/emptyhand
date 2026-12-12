@@ -1,0 +1,36 @@
+{
+ "base": "r_parallel_calls",
+ "then": [
+  {
+   "message": "Append world.",
+   "script": [
+    [
+     {
+      "call": {
+       "name": "bash",
+       "args": {
+        "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+        "description": "Append a line"
+       }
+      }
+     }
+    ],
+    [
+     {
+      "say": "Appended a second line."
+     }
+    ]
+   ]
+  },
+  {
+   "message": "Thanks, that is all.",
+   "script": [
+    [
+     {
+      "say": "Nothing else to do."
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,773 @@
+{
+ "session": "r_parallel_then",
+ "base": "r_parallel_calls",
+ "provider": "openai-responses",
+ "first_exit": 0,
+ "first_requests": 2,
+ "steps": [
+  {
+   "exit": 0,
+   "requests": [
+    {
+     "model": "fake",
+     "instructions": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in <SESSION>/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an input_image part to <SESSION>/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+     "input": [
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "<context>\n<environment>\ncwd: <WORK>\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\nshell: bash (commands run in bash -lc)\ndate: 2026-12-09\n</environment>\n</context>\n\nCreate hello.txt containing hello.\n"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc0"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Two at once.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_0",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo one\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_1",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo two\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_0",
+       "output": "one\n[exit 0, <D>s]"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_1",
+       "output": "two\n[exit 0, <D>s]"
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc1"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Done.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Append world."
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "name": "bash",
+       "description": "Run a bash command (bash -lc) as <USER> in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "timeout_s": {
+          "type": "integer",
+          "description": "seconds before the command is killed"
+         },
+         "description": {
+          "type": "string",
+          "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5–10 English words, or similarly concise in the person's language): ls → 'List files in current directory'; git status → 'Show working tree status'; npm install → 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete → 'Find and delete temporary files recursively'; git reset --hard origin/main → 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' → 'Fetch JSON from URL and extract data array elements'."
+         }
+        },
+        "required": [
+         "command",
+         "description"
+        ],
+        "additionalProperties": false
+       }
+      }
+     ],
+     "parallel_tool_calls": true,
+     "reasoning": {
+      "effort": "high"
+     },
+     "store": false,
+     "include": [
+      "reasoning.encrypted_content"
+     ],
+     "stream": true,
+     "prompt_cache_key": "<SID>"
+    },
+    {
+     "model": "fake",
+     "instructions": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in <SESSION>/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an input_image part to <SESSION>/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+     "input": [
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "<context>\n<environment>\ncwd: <WORK>\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\nshell: bash (commands run in bash -lc)\ndate: 2026-12-09\n</environment>\n</context>\n\nCreate hello.txt containing hello.\n"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc0"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Two at once.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_0",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo one\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_1",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo two\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_0",
+       "output": "one\n[exit 0, <D>s]"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_1",
+       "output": "two\n[exit 0, <D>s]"
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc1"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Done.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Append world."
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc2"
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_2_0",
+       "name": "bash",
+       "arguments": "{\"command\": \"printf '\\\\nworld' >> hello.txt && cat hello.txt\", \"description\": \"Append a line\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_2_0",
+       "output": "\nworld\n[exit 0, <D>s]"
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 3 | context 1,002 tokens | total in 3,003 (cached 2,700) out 150 | <T> min elapsed"
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "name": "bash",
+       "description": "Run a bash command (bash -lc) as <USER> in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "timeout_s": {
+          "type": "integer",
+          "description": "seconds before the command is killed"
+         },
+         "description": {
+          "type": "string",
+          "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5–10 English words, or similarly concise in the person's language): ls → 'List files in current directory'; git status → 'Show working tree status'; npm install → 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete → 'Find and delete temporary files recursively'; git reset --hard origin/main → 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' → 'Fetch JSON from URL and extract data array elements'."
+         }
+        },
+        "required": [
+         "command",
+         "description"
+        ],
+        "additionalProperties": false
+       }
+      }
+     ],
+     "parallel_tool_calls": true,
+     "reasoning": {
+      "effort": "high"
+     },
+     "store": false,
+     "include": [
+      "reasoning.encrypted_content"
+     ],
+     "stream": true,
+     "prompt_cache_key": "<SID>"
+    }
+   ],
+   "events": [
+    {
+     "type": "session",
+     "schema": 1,
+     "id": "<SID>",
+     "path": "<SESSION>",
+     "version": "0.1.5",
+     "resumed": true
+    },
+    {
+     "type": "model_call",
+     "turn": 3
+    },
+    {
+     "type": "tool_start",
+     "name": "bash",
+     "args": {
+      "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+      "description": "Append a line"
+     }
+    },
+    {
+     "type": "tool_end",
+     "name": "bash",
+     "result": "\nworld\n[exit 0, <D>s]"
+    },
+    {
+     "type": "model_call",
+     "turn": 4
+    },
+    {
+     "type": "text",
+     "delta": "Appended a second line."
+    },
+    {
+     "type": "result",
+     "status": "replied",
+     "summary": "Appended a second line.",
+     "session": "<SESSION>",
+     "model": "fake",
+     "usage": {
+      "model_calls": 4,
+      "tool_calls": 3,
+      "input_tokens": 4006,
+      "cached_tokens": 3600,
+      "cache_write_tokens": 0,
+      "output_tokens": 200,
+      "cost_usd": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "exit": 0,
+   "requests": [
+    {
+     "model": "fake",
+     "instructions": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in <SESSION>/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an input_image part to <SESSION>/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+     "input": [
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "<context>\n<environment>\ncwd: <WORK>\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\nshell: bash (commands run in bash -lc)\ndate: 2026-12-09\n</environment>\n</context>\n\nCreate hello.txt containing hello.\n"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc0"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Two at once.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_0",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo one\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_0_1",
+       "name": "bash",
+       "arguments": "{\"command\": \"echo two\", \"description\": \"Run a command\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_0",
+       "output": "one\n[exit 0, <D>s]"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_0_1",
+       "output": "two\n[exit 0, <D>s]"
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc1"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Done.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Append world."
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc2"
+      },
+      {
+       "type": "function_call",
+       "call_id": "call_2_0",
+       "name": "bash",
+       "arguments": "{\"command\": \"printf '\\\\nworld' >> hello.txt && cat hello.txt\", \"description\": \"Append a line\"}"
+      },
+      {
+       "type": "function_call_output",
+       "call_id": "call_2_0",
+       "output": "\nworld\n[exit 0, <D>s]"
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 3 | context 1,002 tokens | total in 3,003 (cached 2,700) out 150 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "reasoning",
+       "summary": [],
+       "encrypted_content": "enc3"
+      },
+      {
+       "type": "message",
+       "role": "assistant",
+       "content": [
+        {
+         "type": "output_text",
+         "text": "Appended a second line.",
+         "annotations": []
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "developer",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "[harness] turn 4 | context 1,003 tokens | total in 4,006 (cached 3,600) out 200 | <T> min elapsed"
+        }
+       ]
+      },
+      {
+       "type": "message",
+       "role": "user",
+       "content": [
+        {
+         "type": "input_text",
+         "text": "Thanks, that is all."
+        }
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "name": "bash",
+       "description": "Run a bash command (bash -lc) as <USER> in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+       "parameters": {
+        "type": "object",
+        "properties": {
+         "command": {
+          "type": "string"
+         },
+         "timeout_s": {
+          "type": "integer",
+          "description": "seconds before the command is killed"
+         },
+         "description": {
+          "type": "string",
+          "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5–10 English words, or similarly concise in the person's language): ls → 'List files in current directory'; git status → 'Show working tree status'; npm install → 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete → 'Find and delete temporary files recursively'; git reset --hard origin/main → 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' → 'Fetch JSON from URL and extract data array elements'."
+         }
+        },
+        "required": [
+         "command",
+         "description"
+        ],
+        "additionalProperties": false
+       }
+      }
+     ],
+     "parallel_tool_calls": true,
+     "reasoning": {
+      "effort": "high"
+     },
+     "store": false,
+     "include": [
+      "reasoning.encrypted_content"
+     ],
+     "stream": true,
+     "prompt_cache_key": "<SID>"
+    }
+   ],
+   "events": [
+    {
+     "type": "session",
+     "schema": 1,
+     "id": "<SID>",
+     "path": "<SESSION>",
+     "version": "0.1.5",
+     "resumed": true
+    },
+    {
+     "type": "model_call",
+     "turn": 5
+    },
+    {
+     "type": "text",
+     "delta": "Nothing else to do."
+    },
+    {
+     "type": "result",
+     "status": "replied",
+     "summary": "Nothing else to do.",
+     "session": "<SESSION>",
+     "model": "fake",
+     "usage": {
+      "model_calls": 5,
+      "tool_calls": 3,
+      "input_tokens": 5010,
+      "cached_tokens": 4500,
+      "cache_write_tokens": 0,
+      "output_tokens": 250,
+      "cost_usd": 0.0
+     }
+    }
+   ]
+  }
+ ],
+ "info": {
+  "id": "<SID>",
+  "cwd": "<WORK>",
+  "project": "<WORK>",
+  "interactive": false,
+  "title": "Create hello.txt containing hello.",
+  "turns": 5,
+  "has_messages": false
+ },
+ "first_user_text": "Create hello.txt containing hello.",
+ "timeline": [
+  {
+   "kind": "step",
+   "model": "fake",
+   "input_tokens": 1000,
+   "cached_tokens": 900,
+   "output_tokens": 50
+  },
+  {
+   "kind": "assistant",
+   "text": "Two at once.",
+   "partial": false
+  },
+  {
+   "kind": "bash",
+   "args": {
+    "command": "echo one",
+    "description": "Run a command"
+   },
+   "result": {
+    "ts": 1796872009.637,
+    "turn": 1,
+    "kind": "tool_result",
+    "tool": "bash",
+    "exit_code": 0,
+    "killed": false,
+    "duration_s": 0.0,
+    "chars": 4,
+    "output": "<SESSION>/log/outputs/t001_c1.txt"
+   }
+  },
+  {
+   "kind": "bash",
+   "args": {
+    "command": "echo two",
+    "description": "Run a command"
+   },
+   "result": {
+    "ts": 1796872009.653,
+    "turn": 1,
+    "kind": "tool_result",
+    "tool": "bash",
+    "exit_code": 0,
+    "killed": false,
+    "duration_s": 0.0,
+    "chars": 4,
+    "output": "<SESSION>/log/outputs/t001_c2.txt"
+   }
+  },
+  {
+   "kind": "step",
+   "model": "fake",
+   "input_tokens": 1001,
+   "cached_tokens": 900,
+   "output_tokens": 50
+  },
+  {
+   "kind": "assistant",
+   "text": "Done.",
+   "partial": false
+  },
+  {
+   "kind": "user",
+   "text": "Append world.",
+   "queued": false,
+   "images": 0
+  },
+  {
+   "kind": "step",
+   "model": "fake",
+   "input_tokens": 1002,
+   "cached_tokens": 900,
+   "output_tokens": 50
+  },
+  {
+   "kind": "bash",
+   "args": {
+    "command": "printf '\\nworld' >> hello.txt && cat hello.txt",
+    "description": "Append a line"
+   },
+   "result": {
+    "ts": 1796872009.905,
+    "turn": 3,
+    "kind": "tool_result",
+    "tool": "bash",
+    "exit_code": 0,
+    "killed": false,
+    "duration_s": 0.0,
+    "chars": 6,
+    "output": "<SESSION>/log/outputs/t003_c1.txt"
+   }
+  },
+  {
+   "kind": "step",
+   "model": "fake",
+   "input_tokens": 1003,
+   "cached_tokens": 900,
+   "output_tokens": 50
+  },
+  {
+   "kind": "assistant",
+   "text": "Appended a second line.",
+   "partial": false
+  },
+  {
+   "kind": "user",
+   "text": "Thanks, that is all.",
+   "queued": false,
+   "images": 0
+  },
+  {
+   "kind": "step",
+   "model": "fake",
+   "input_tokens": 1004,
+   "cached_tokens": 900,
+   "output_tokens": 50
+  },
+  {
+   "kind": "assistant",
+   "text": "Nothing else to do.",
+   "partial": false
+  }
+ ],
+ "markdown": "# Create hello.txt containing hello.\n\nFreehand session `<SID>` · <WORK> · openai-responses fake · started 2026-12-09T20:06:49-0700\n\n## Model\n\nTwo at once.\n\n````console\n$ echo one\none\n[exit 0, <D>s]\n````\n\n````console\n$ echo two\ntwo\n[exit 0, <D>s]\n````\n\n## Model\n\nDone.\n\n## You\n\nAppend world.\n\n````console\n$ printf '\\nworld' >> hello.txt && cat hello.txt\n\nworld\n[exit 0, <D>s]\n````\n\n## Model\n\nAppended a second line.\n\n## You\n\nThanks, that is all.\n\n## Model\n\nNothing else to do.\n\n---\n\n5 model calls · 3 tool calls · input 5,010 tokens (90% cached) · output 250 · cost unknown\n",
+ "before": {
+  ".state/meta.json": "{\n \"turn\": 2,\n \"t0\": 1796872009.4196074,\n \"status\": \"done\",\n \"finish_summary\": \"Done.\",\n \"model_calls\": 2,\n \"input_tokens\": 2001,\n \"cached_tokens\": 1800,\n \"cache_write_tokens\": 0,\n \"output_tokens\": 100,\n \"reasoning_tokens\": 40,\n \"cost_usd\": 0.0,\n \"last_context_tokens\": 1001,\n \"model_latency_s\": 0.0,\n \"throttle_waits\": 0,\n \"throttle_wait_s\": 0.0,\n \"tool_calls\": 2,\n \"bash_calls\": 2,\n \"patches\": 0,\n \"images\": 0,\n \"restarts\": 0,\n \"crashes\": 0,\n \"transcript_edits\": 0,\n \"config_reloads\": 0,\n \"prompt_reloads\": 0,\n \"src_hash\": \"a18a7a27cdaf7ca9ee31c86e5c523a0c338652fcb3ff2b38f84b1b5478d325b4\",\n \"transcript_sha\": \"b0ee0cdae912e6564d1a2dec8a35f6816a79b762e35ab30560a04ea96e2d4f49\",\n \"version\": \"0.1.5\",\n \"cost_known\": false,\n \"session_id\": \"362e004d718b4d5ca85b12cd93852056\",\n \"auth\": \"api_key\",\n \"transcript_edit_pending\": false,\n \"elapsed_s\": 0.2\n}\n",
+  ".state/transcript.last_good.json": "{\n \"items\": [\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"<context>\\n<environment>\\ncwd: <WORK>\\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\\nshell: bash (commands run in bash -lc)\\ndate: 2026-12-09\\n</environment>\\n</context>\\n\\nCreate hello.txt containing hello.\\n\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs0\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc0\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Two at once.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_0\",\n   \"call_id\": \"call_0_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_1\",\n   \"call_id\": \"call_0_1\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_0\",\n   \"output\": \"one\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_1\",\n   \"output\": \"two\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs1\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc1\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Done.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed\"\n    }\n   ]\n  }\n ]\n}\n",
+  "config.json": "{\n \"provider\": \"openai-responses\",\n \"model\": \"fake\",\n \"reasoning_effort\": \"high\",\n \"workdir\": \"<WORK>\",\n \"auth\": \"auto\",\n \"api_key_env\": \"EH_FAKE_KEY\",\n \"retry_budget_s\": null,\n \"api_base\": \"http://127.0.0.1:42559\",\n \"gateway\": null,\n \"connection_id\": \"current\",\n \"model_defaults\": {\n  \"reasoning_effort\": \"high\",\n  \"context_window\": null,\n  \"max_output_tokens\": null,\n  \"request_extra\": null,\n  \"service_tier\": null\n },\n \"context_window\": null,\n \"project_instructions\": false\n}\n",
+  "log/harness.log": "20:06:49 start: model=fake effort=high api=http://127.0.0.1:42559\n20:06:49 turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed | 2 tool calls | 8 items\n20:06:49 turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed | 0 tool calls | 11 items\n20:06:49 finished: done after 2 turns, cost unknown\n",
+  "log/journal.jsonl": "{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"model_call\", \"request\": 1, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1000, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"assistant\", \"text\": \"Two at once.\"}\n{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"tool_call\", \"tool\": \"bash\", \"args\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"}\n{\"ts\": 1796872009.637, \"turn\": 1, \"kind\": \"tool_result\", \"tool\": \"bash\", \"exit_code\": 0, \"killed\": false, \"duration_s\": 0.0, \"chars\": 4, \"output\": \"<SESSION>/log/outputs/t001_c1.txt\"}\n{\"ts\": 1796872009.637, \"turn\": 1, \"kind\": \"tool_call\", \"tool\": \"bash\", \"args\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"}\n{\"ts\": 1796872009.653, \"turn\": 1, \"kind\": \"tool_result\", \"tool\": \"bash\", \"exit_code\": 0, \"killed\": false, \"duration_s\": 0.0, \"chars\": 4, \"output\": \"<SESSION>/log/outputs/t001_c2.txt\"}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"model_call\", \"request\": 2, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1001, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"assistant\", \"text\": \"Done.\"}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"finish\", \"status\": \"done\", \"summary\": \"Done.\"}\n",
+  "log/outputs/t001_c1.txt": "$ echo one\none\n",
+  "log/outputs/t001_c2.txt": "$ echo two\ntwo\n",
+  "log/result.md": "# done\n\nDone.\n",
+  "prompt.md": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in {transcript_path}. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as {image_part} to {transcript_path}; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+  "session.json": "{\n \"id\": \"<SID>\",\n \"cwd\": \"<WORK>\",\n \"project\": \"<WORK>\",\n \"created\": \"2026-12-09T20:06:49-0700\",\n \"interactive\": false\n}\n",
+  "task.md": "<context>\n<environment>\ncwd: <WORK>\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\nshell: bash (commands run in bash -lc)\ndate: 2026-12-09\n</environment>\n</context>\n\nCreate hello.txt containing hello.\n",
+  "transcript.json": "{\n \"items\": [\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"<context>\\n<environment>\\ncwd: <WORK>\\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\\nshell: bash (commands run in bash -lc)\\ndate: 2026-12-09\\n</environment>\\n</context>\\n\\nCreate hello.txt containing hello.\\n\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs0\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc0\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Two at once.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_0\",\n   \"call_id\": \"call_0_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_1\",\n   \"call_id\": \"call_0_1\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_0\",\n   \"output\": \"one\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_1\",\n   \"output\": \"two\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs1\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc1\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Done.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed\"\n    }\n   ]\n  }\n ]\n}\n"
+ },
+ "work_before": {},
+ "after": {
+  ".state/meta.json": "{\n \"turn\": 5,\n \"t0\": 1796872009.4196074,\n \"status\": \"idle\",\n \"finish_summary\": null,\n \"model_calls\": 5,\n \"input_tokens\": 5010,\n \"cached_tokens\": 4500,\n \"cache_write_tokens\": 0,\n \"output_tokens\": 250,\n \"reasoning_tokens\": 100,\n \"cost_usd\": 0.0,\n \"last_context_tokens\": 1004,\n \"model_latency_s\": 0.0,\n \"throttle_waits\": 0,\n \"throttle_wait_s\": 0.0,\n \"tool_calls\": 3,\n \"bash_calls\": 3,\n \"patches\": 0,\n \"images\": 0,\n \"restarts\": 0,\n \"crashes\": 0,\n \"transcript_edits\": 0,\n \"config_reloads\": 0,\n \"prompt_reloads\": 0,\n \"src_hash\": \"a18a7a27cdaf7ca9ee31c86e5c523a0c338652fcb3ff2b38f84b1b5478d325b4\",\n \"transcript_sha\": \"60a86e587bb58fec6533709bb5d496238b46287d7f281193d3d0cb8bc55f4cf8\",\n \"version\": \"0.1.5\",\n \"cost_known\": false,\n \"session_id\": \"362e004d718b4d5ca85b12cd93852056\",\n \"auth\": \"api_key\",\n \"transcript_edit_pending\": false,\n \"elapsed_s\": 0.7\n}\n",
+  ".state/transcript.last_good.json": "{\n \"items\": [\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"<context>\\n<environment>\\ncwd: <WORK>\\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\\nshell: bash (commands run in bash -lc)\\ndate: 2026-12-09\\n</environment>\\n</context>\\n\\nCreate hello.txt containing hello.\\n\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs0\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc0\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Two at once.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_0\",\n   \"call_id\": \"call_0_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_1\",\n   \"call_id\": \"call_0_1\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_0\",\n   \"output\": \"one\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_1\",\n   \"output\": \"two\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs1\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc1\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Done.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"Append world.\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs2\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc2\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_2_0\",\n   \"call_id\": \"call_2_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"printf '\\\\\\\\nworld' >> hello.txt && cat hello.txt\\\", \\\"description\\\": \\\"Append a line\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_2_0\",\n   \"output\": \"\\nworld\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 3 | context 1,002 tokens | total in 3,003 (cached 2,700) out 150 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs3\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc3\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Appended a second line.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 4 | context 1,003 tokens | total in 4,006 (cached 3,600) out 200 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"Thanks, that is all.\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs4\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc4\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Nothing else to do.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 5 | context 1,004 tokens | total in 5,010 (cached 4,500) out 250 | 0.0 min elapsed\"\n    }\n   ]\n  }\n ]\n}\n",
+  "config.json": "{\n \"provider\": \"openai-responses\",\n \"model\": \"fake\",\n \"reasoning_effort\": \"high\",\n \"workdir\": \"<WORK>\",\n \"auth\": \"auto\",\n \"api_key_env\": \"EH_FAKE_KEY\",\n \"retry_budget_s\": null,\n \"api_base\": \"http://127.0.0.1:42559\",\n \"gateway\": null,\n \"connection_id\": \"current\",\n \"model_defaults\": {\n  \"reasoning_effort\": \"high\",\n  \"context_window\": null,\n  \"max_output_tokens\": null,\n  \"request_extra\": null,\n  \"service_tier\": null\n },\n \"context_window\": null,\n \"project_instructions\": false\n}\n",
+  "log/harness.log": "20:06:49 start: model=fake effort=high api=http://127.0.0.1:42559\n20:06:49 turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed | 2 tool calls | 8 items\n20:06:49 turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed | 0 tool calls | 11 items\n20:06:49 finished: done after 2 turns, cost unknown\n20:06:49 turn 3 | context 1,002 tokens | total in 3,003 (cached 2,700) out 150 | 0.0 min elapsed | 1 tool calls | 16 items\n20:06:49 turn 4 | context 1,003 tokens | total in 4,006 (cached 3,600) out 200 | 0.0 min elapsed | 0 tool calls | 19 items\n20:06:50 turn 5 | context 1,004 tokens | total in 5,010 (cached 4,500) out 250 | 0.0 min elapsed | 0 tool calls | 23 items\n",
+  "log/journal.jsonl": "{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"model_call\", \"request\": 1, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1000, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"assistant\", \"text\": \"Two at once.\"}\n{\"ts\": 1796872009.62, \"turn\": 1, \"kind\": \"tool_call\", \"tool\": \"bash\", \"args\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"}\n{\"ts\": 1796872009.637, \"turn\": 1, \"kind\": \"tool_result\", \"tool\": \"bash\", \"exit_code\": 0, \"killed\": false, \"duration_s\": 0.0, \"chars\": 4, \"output\": \"<SESSION>/log/outputs/t001_c1.txt\"}\n{\"ts\": 1796872009.637, \"turn\": 1, \"kind\": \"tool_call\", \"tool\": \"bash\", \"args\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"}\n{\"ts\": 1796872009.653, \"turn\": 1, \"kind\": \"tool_result\", \"tool\": \"bash\", \"exit_code\": 0, \"killed\": false, \"duration_s\": 0.0, \"chars\": 4, \"output\": \"<SESSION>/log/outputs/t001_c2.txt\"}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"model_call\", \"request\": 2, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1001, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"assistant\", \"text\": \"Done.\"}\n{\"ts\": 1796872009.659, \"turn\": 2, \"kind\": \"finish\", \"status\": \"done\", \"summary\": \"Done.\"}\n{\"ts\": 1796872009.883, \"turn\": 2, \"kind\": \"user\", \"text\": \"Append world.\", \"images\": 0}\n{\"ts\": 1796872009.889, \"turn\": 3, \"kind\": \"model_call\", \"request\": 3, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1002, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.889, \"turn\": 3, \"kind\": \"tool_call\", \"tool\": \"bash\", \"args\": \"{\\\"command\\\": \\\"printf '\\\\\\\\nworld' >> hello.txt && cat hello.txt\\\", \\\"description\\\": \\\"Append a line\\\"}\"}\n{\"ts\": 1796872009.905, \"turn\": 3, \"kind\": \"tool_result\", \"tool\": \"bash\", \"exit_code\": 0, \"killed\": false, \"duration_s\": 0.0, \"chars\": 6, \"output\": \"<SESSION>/log/outputs/t003_c1.txt\"}\n{\"ts\": 1796872009.911, \"turn\": 4, \"kind\": \"model_call\", \"request\": 4, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1003, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872009.911, \"turn\": 4, \"kind\": \"assistant\", \"text\": \"Appended a second line.\"}\n{\"ts\": 1796872010.159, \"turn\": 4, \"kind\": \"user\", \"text\": \"Thanks, that is all.\", \"images\": 0}\n{\"ts\": 1796872010.165, \"turn\": 5, \"kind\": \"model_call\", \"request\": 5, \"model\": \"fake\", \"request_model\": \"fake\", \"status\": \"completed\", \"input_tokens\": 1004, \"cached_tokens\": 900, \"cache_write_tokens\": 0, \"output_tokens\": 50, \"reasoning_tokens\": 20, \"cost_usd\": null, \"latency_s\": 0.0, \"incomplete\": null}\n{\"ts\": 1796872010.165, \"turn\": 5, \"kind\": \"assistant\", \"text\": \"Nothing else to do.\"}\n",
+  "log/outputs/t001_c1.txt": "$ echo one\none\n",
+  "log/outputs/t001_c2.txt": "$ echo two\ntwo\n",
+  "log/outputs/t003_c1.txt": "$ printf '\\nworld' >> hello.txt && cat hello.txt\n\nworld",
+  "log/result.md": "# done\n\nDone.\n",
+  "prompt.md": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in {transcript_path}. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as {image_part} to {transcript_path}; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+  "session.json": "{\n \"id\": \"<SID>\",\n \"cwd\": \"<WORK>\",\n \"project\": \"<WORK>\",\n \"created\": \"2026-12-09T20:06:49-0700\",\n \"interactive\": false\n}\n",
+  "task.md": "<context>\n<environment>\ncwd: <WORK>\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\nshell: bash (commands run in bash -lc)\ndate: 2026-12-09\n</environment>\n</context>\n\nCreate hello.txt containing hello.\n",
+  "transcript.json": "{\n \"items\": [\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"<context>\\n<environment>\\ncwd: <WORK>\\nos: Linux 6.6.87.2-microsoft-standard-WSL2 (x86_64)\\nshell: bash (commands run in bash -lc)\\ndate: 2026-12-09\\n</environment>\\n</context>\\n\\nCreate hello.txt containing hello.\\n\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs0\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc0\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Two at once.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_0\",\n   \"call_id\": \"call_0_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo one\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_0_1\",\n   \"call_id\": \"call_0_1\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"echo two\\\", \\\"description\\\": \\\"Run a command\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_0\",\n   \"output\": \"one\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_0_1\",\n   \"output\": \"two\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 900) out 50 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs1\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc1\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Done.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,800) out 100 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"Append world.\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs2\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc2\"\n  },\n  {\n   \"type\": \"function_call\",\n   \"id\": \"fc_2_0\",\n   \"call_id\": \"call_2_0\",\n   \"name\": \"bash\",\n   \"arguments\": \"{\\\"command\\\": \\\"printf '\\\\\\\\nworld' >> hello.txt && cat hello.txt\\\", \\\"description\\\": \\\"Append a line\\\"}\"\n  },\n  {\n   \"type\": \"function_call_output\",\n   \"call_id\": \"call_2_0\",\n   \"output\": \"\\nworld\\n[exit 0, 0.0s]\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 3 | context 1,002 tokens | total in 3,003 (cached 2,700) out 150 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs3\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc3\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Appended a second line.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 4 | context 1,003 tokens | total in 4,006 (cached 3,600) out 200 | 0.0 min elapsed\"\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"user\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"Thanks, that is all.\"\n    }\n   ]\n  },\n  {\n   \"type\": \"reasoning\",\n   \"id\": \"rs4\",\n   \"summary\": [],\n   \"encrypted_content\": \"enc4\"\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"assistant\",\n   \"id\": \"msg1\",\n   \"content\": [\n    {\n     \"type\": \"output_text\",\n     \"text\": \"Nothing else to do.\",\n     \"annotations\": []\n    }\n   ]\n  },\n  {\n   \"type\": \"message\",\n   \"role\": \"developer\",\n   \"content\": [\n    {\n     \"type\": \"input_text\",\n     \"text\": \"[harness] turn 5 | context 1,004 tokens | total in 5,010 (cached 4,500) out 250 | 0.0 min elapsed\"\n    }\n   ]\n  }\n ]\n}\n"
+ },
+ "work_after": {
+  "hello.txt": "\nworld"
+ }
+}

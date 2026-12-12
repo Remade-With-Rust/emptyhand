@@ -1,0 +1,28 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Write the file"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "text": "Created hello.txt."
+   }
+  ]
+ ]
+}

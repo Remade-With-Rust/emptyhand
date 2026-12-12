@@ -1,0 +1,19 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "printf '%s' '{\"items\":[{\"role\":\"user\",\"content\":\"Edited task: say done.\"}]}' > <SESSION>/transcript.json",
+      "description": "Edit"
+     }
+    }
+   ]
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

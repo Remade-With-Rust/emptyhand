@@ -1,0 +1,16 @@
+[package]
+name = "emptyhand-api"
+description = "Emptyhand's shared types: what every model provider and the agent loop agree on"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+rusty_expressions = { version = "0.2.6", default-features = false }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

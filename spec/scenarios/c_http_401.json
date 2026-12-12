@@ -1,0 +1,13 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "http_error": 401,
+   "body": {
+    "error": {
+     "message": "Invalid key"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64" role="img" aria-label="Emptyhand">
+<title>Emptyhand</title>
+<defs>
+<linearGradient id="eh" x1="60" y1="80" x2="452" y2="440" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#22c3f3"/>
+<stop offset="0.45" stop-color="#7a4dff"/>
+<stop offset="1" stop-color="#ff4d8d"/>
+</linearGradient>
+</defs>
+<path d="M96 196 C96 360 180 430 256 430 C332 430 416 360 416 196" fill="none" stroke="url(#eh)" stroke-width="62" stroke-linecap="round"/>
+<circle cx="256" cy="150" r="42" fill="url(#eh)"/>
+</svg>

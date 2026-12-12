@@ -1,0 +1,10 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  [
+   {
+    "refusal": "I can't help with that."
+   }
+  ]
+ ]
+}

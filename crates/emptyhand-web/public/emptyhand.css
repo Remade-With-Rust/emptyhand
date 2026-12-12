@@ -1,0 +1,18 @@
+/* Emptyhand's own few rules over upstream's stylesheets: the root Dioxus mounts into, and its tagline in words
+   where Freehand draws lettering. */
+#main { display: contents; }
+.welcome-tagline .tagline-words { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 25px; white-space: nowrap;
+  font-weight: 400; letter-spacing: -0.4px; text-align: center; }
+.svc-mark.svc-openai, .svc-mark.svc-anthropic, .svc-mark.svc-local { font-weight: 600; }
+.terminal-screen { margin: 0; padding: 10px 12px; min-height: 260px; max-height: calc(100vh - 220px); overflow: auto;
+  font: 12.5px/1.45 var(--mono, ui-monospace, Menlo, Consolas, monospace); white-space: pre-wrap; }
+.terminal-input { display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-top: 1px solid var(--line, #8883); }
+.terminal-input input { flex: 1; font: 12.5px var(--mono, ui-monospace, Menlo, Consolas, monospace); background: transparent;
+  border: 0; outline: none; color: inherit; }
+.ctx-item { display: grid; grid-template-columns: 78px 1fr auto; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line, #8882);
+  font-size: 13px; }
+.ctx-item .kind { opacity: .7; }
+.file-row { display: flex; gap: 8px; align-items: center; width: 100%; padding: 5px 8px; background: none; border: 0; color: inherit;
+  text-align: left; cursor: pointer; border-radius: 6px; }
+.file-row:hover { background: var(--hover, #8881); }
+.help-grid { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 8px 0 16px; }

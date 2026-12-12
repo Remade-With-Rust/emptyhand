@@ -1,0 +1,16 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "stream_error": {
+    "code": "server_error",
+    "message": "oops"
+   }
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf '%s' '{\"items\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Edited task: say done.\"}]}]}' > <SESSION>/transcript.json",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "text": "Done."
+   }
+  ]
+ ]
+}

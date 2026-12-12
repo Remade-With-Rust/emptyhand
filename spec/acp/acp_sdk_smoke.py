@@ -1,0 +1,81 @@
+"""Upstream's independent ACP SDK check (tests/acp_sdk_smoke.py, Freehand v0.1.5), pointed at Emptyhand.
+
+    python -m venv .venv && .venv/bin/pip install agent-client-protocol==0.8.1
+    .venv/bin/python spec/acp/acp_sdk_smoke.py <path to emptyhand(.exe)> <upstream checkout>
+
+The fake model is upstream's own (tests/fakes.py). The SDK is not a dependency of Emptyhand or its tests.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+from acp import PROTOCOL_VERSION, Client, spawn_agent_process, text_block
+
+EMPTYHAND = sys.argv[1]
+sys.path.insert(0, str(Path(sys.argv[2]) / "tests"))
+from fakes import FakeResponses, call, say  # noqa: E402
+
+
+class DemoClient(Client):
+    def __init__(self):
+        self.updates = []
+        self.started = asyncio.Event()
+        self.replayed = asyncio.Event()
+
+    async def session_update(self, session_id, update, **kwargs):
+        self.updates.append(update)
+        if update.session_update == "tool_call_update":
+            if any(getattr(getattr(item, "content", None), "text", "") == "SDK-running"
+                   for item in (update.content or [])):
+                self.started.set()
+        if update.session_update == "user_message_chunk":
+            self.replayed.set()
+
+
+async def check(root: Path):
+    home = root / "home"
+    home.mkdir()
+    work = root / "work"
+    work.mkdir()
+    srv = FakeResponses([[say("SDK connected")],
+                         [call("bash", 1, command="printf SDK-running; sleep 20; touch should-not-exist")],
+                         [say("SDK resumed")]])
+    (home / "config.json").write_text(json.dumps({"api_base": srv.url, "model": "offline", "auth": "none",
+                                                  "session_titles": "off"}))
+    env = {k: v for k, v in os.environ.items()
+           if not any(s in k for s in ("TOKEN", "API_KEY", "SECRET", "EMPTYHAND_SESSION"))}
+    env["EMPTYHAND_HOME"] = str(home)
+    client = DemoClient()
+    try:
+        async with spawn_agent_process(client, EMPTYHAND, "acp", env=env) as (agent, _):
+            hello = await agent.initialize(protocol_version=PROTOCOL_VERSION)
+            assert hello.protocol_version == 1 and hello.agent_capabilities.load_session
+            opened = await agent.new_session(cwd=str(work), mcp_servers=[])
+            sid = opened.session_id
+            reply = await agent.prompt(session_id=sid, prompt=[text_block("Say hello")])
+            assert reply.stop_reason == "end_turn", reply
+            pending = asyncio.create_task(agent.prompt(session_id=sid, prompt=[text_block("Run a long command")]))
+            await asyncio.wait_for(client.started.wait(), 10)
+            await agent.cancel(session_id=sid)
+            assert (await asyncio.wait_for(pending, 10)).stop_reason == "cancelled"
+            assert not (work / "should-not-exist").exists()
+        client = DemoClient()
+        async with spawn_agent_process(client, EMPTYHAND, "acp", env=env) as (agent, _):
+            await agent.initialize(protocol_version=PROTOCOL_VERSION)
+            await agent.load_session(cwd=str(work), session_id=sid, mcp_servers=[])
+            await asyncio.wait_for(client.replayed.wait(), 10)
+            reply = await agent.prompt(session_id=sid, prompt=[text_block("Continue")])
+            assert reply.stop_reason == "end_turn"
+        print("ACP SDK 0.8.1: initialize, new, text, tool updates, actual cancellation, load and continue passed.")
+    finally:
+        srv.close()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="emptyhand-acp-sdk-") as temp:
+        asyncio.run(asyncio.wait_for(check(Path(temp)), 60))

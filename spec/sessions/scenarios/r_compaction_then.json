@@ -1,0 +1,15 @@
+{
+ "base": "r_compaction_ok",
+ "then": [
+  {
+   "message": "Anything left?",
+   "script": [
+    [
+     {
+      "say": "Nothing else to do."
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "deepseek-v4-pro",
+  "reasoning_effort": "none"
+ },
+ "script": [
+  {
+   "content": "Done."
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "content": "Running both.",
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "echo one",
+      "description": "Run a command"
+     }
+    },
+    {
+     "name": "bash",
+     "args": {
+      "command": "echo two",
+      "description": "Run a command"
+     }
+    }
+   ]
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

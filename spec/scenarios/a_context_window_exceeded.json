@@ -1,0 +1,25 @@
+{
+ "provider": "anthropic",
+ "config": {
+  "model": "claude-opus-5-5",
+  "api_key_env": "EH_FAKE_KEY"
+ },
+ "env": {
+  "EH_FAKE_KEY": "sk-fake"
+ },
+ "script": [
+  {
+   "blocks": [
+    {
+     "text": "Partial"
+    }
+   ],
+   "stop": "model_context_window_exceeded"
+  },
+  [
+   {
+    "text": "Done."
+   }
+  ]
+ ]
+}

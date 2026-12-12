@@ -1,0 +1,10 @@
+# H-14: weekly update proposals, each a pull request that a maintainer reviews before it merges.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

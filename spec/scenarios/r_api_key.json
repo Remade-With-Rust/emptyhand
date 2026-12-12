@@ -1,0 +1,16 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "api_key_env": "EH_TEST_KEY"
+ },
+ "env": {
+  "EH_TEST_KEY": "sk-test"
+ },
+ "script": [
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

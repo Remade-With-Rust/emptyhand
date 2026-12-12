@@ -1,0 +1,18 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "http_error": 500,
+   "body": {
+    "error": {
+     "message": "boom"
+    }
+   }
+  },
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

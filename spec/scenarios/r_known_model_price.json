@@ -1,0 +1,25 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "pricing_per_token": null,
+  "model": "gw-gpt-6-astra"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 1",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

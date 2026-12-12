@@ -1,0 +1,22 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "devstral-small-2"
+ },
+ "script": [
+  {
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "echo 1",
+      "description": "Run a command"
+     }
+    }
+   ]
+  },
+  {
+   "content": "Done."
+  }
+ ]
+}

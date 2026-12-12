@@ -1,0 +1,1 @@
+[harness] an attached image was removed because the API rejected it as invalid image data]

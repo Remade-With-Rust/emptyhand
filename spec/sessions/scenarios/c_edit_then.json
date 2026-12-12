@@ -1,0 +1,13 @@
+{
+ "base": "c_transcript_edit",
+ "then": [
+  {
+   "message": "Anything left?",
+   "script": [
+    {
+     "content": "Nothing else to do."
+    }
+   ]
+  }
+ ]
+}

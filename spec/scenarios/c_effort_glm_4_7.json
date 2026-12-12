@@ -1,0 +1,12 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "model": "glm-4.7",
+  "reasoning_effort": "high"
+ },
+ "script": [
+  {
+   "content": "Done."
+  }
+ ]
+}

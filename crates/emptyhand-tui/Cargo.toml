@@ -1,0 +1,32 @@
+[package]
+name = "emptyhand-tui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Emptyhand's interactive terminal session: the full screen, the input, pickers and the conversation's renderer"
+
+[dependencies]
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-providers = { workspace = true }
+emptyhand-session = { workspace = true }
+emptyhand-store = { workspace = true }
+emptyhand-control = { workspace = true }
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
+crossterm = { version = "0.29.0", features = ["bracketed-paste"] }
+pulldown-cmark = { version = "0.13.6", default-features = false }
+unicode-width = "0.2.3"
+unicode-segmentation = "1.14.0"
+base64 = "0.23.1"
+jiff = "1.1.1"
+
+[lints]
+workspace = true
+
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1.6", features = ["event", "stdio"] }

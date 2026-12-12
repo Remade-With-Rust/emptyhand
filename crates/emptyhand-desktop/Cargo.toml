@@ -1,0 +1,22 @@
+[package]
+name = "emptyhand-desktop"
+description = "Emptyhand's desktop app: a window on the local server's page"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# A system webview (WebView2, WKWebView, WebKitGTK): its own workspace, out of the CI build of the rest (plan §4).
+[workspace]
+
+[dependencies]
+serde_json = { version = "1.0.151", features = ["preserve_order"] }
+tao = "0.38.0"
+wry = "0.58.2"
+
+[patch.crates-io]
+serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", tag = "v1.0.151" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,14 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "http_error": 429,
+   "body": {
+    "error": {
+     "message": "You exceeded your current quota",
+     "code": "insufficient_quota"
+    }
+   }
+  }
+ ]
+}

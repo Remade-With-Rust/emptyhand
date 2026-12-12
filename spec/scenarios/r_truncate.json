@@ -1,0 +1,24 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "tool_output_max_chars": 100
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "seq 1 200",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "provider": "openai-chat",
+ "config": {
+  "max_output_tokens": 1000,
+  "request_extra": {
+   "temperature": 0.2
+  },
+  "model": "gpt-6-sol"
+ },
+ "script": [
+  {
+   "content": "Done."
+  }
+ ]
+}

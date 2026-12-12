@@ -1,0 +1,40 @@
+# Changelog
+
+Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
+format or a crate's API; a patch release (0.x.y) does not.
+
+## 0.2.0 — 2026-12-12
+
+### Security
+
+Upgrade from 0.1.0. Each fix carries a regression test that fails with the fix removed. The findings are in
+[docs/security/use-protection-please.md](docs/security/use-protection-please.md).
+
+- **F-07:** an exported or replayed session reads a command's output file only from inside its own `log/outputs`.
+  A crafted journal can no longer make `sessions export`, the history view or the terminal interface read a file
+  elsewhere on the machine.
+- **F-08:** copying a session (fork, branch, import) copies regular files and folders only, and never follows a
+  link out of the session.
+- **F-09:** the web interface's live event stream has its own ticket, issued per session. An asset ticket, such as
+  one inside a copied image link, no longer opens the conversation stream.
+- **F-10:** the web server's state file, which holds its token, is written private (0600, in a 0700 folder on Unix)
+  from the moment it exists. The browser is opened with a one-use login that expires in 120 s, never with the token
+  itself.
+- **F-11:** before the client sends its token to a background server, the server must prove it holds the token
+  (HMAC-SHA256 over a fresh nonce, `GET /api/prove`). A process that takes the port no longer receives the token.
+  An answer from that server is capped at 1 MB.
+
+### Fixed
+
+- The Anthropic Messages stream reader returns an error, instead of panicking, when a delta names a content block
+  that is not a JSON object. Found by the fuzzer.
+
+### Changed
+
+- New dependency: `hmac` (RustCrypto), for F-11.
+
+## 0.1.0 — 2026-12-10
+
+First release: the terminal interface, headless mode, the web and desktop interface, MCP and ACP, sessions, model
+evals, trace export, and the `emptyhand-runtime` container binary. Included the fixes for audit findings F-01 to
+F-06 and bounded reads from every model and MCP server.

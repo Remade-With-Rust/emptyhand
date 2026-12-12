@@ -1,0 +1,14 @@
+{
+ "provider": "openai-responses",
+ "script": [
+  {
+   "http_error": 400,
+   "body": {
+    "error": {
+     "message": "Your input exceeds the context window of this model.",
+     "code": "context_length_exceeded"
+    }
+   }
+  }
+ ]
+}

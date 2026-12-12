@@ -1,0 +1,22 @@
+[package]
+name = "emptyhand-fuzz"
+description = "P8: hostile transcripts, model streams, MCP and ACP frames -- no panic, bounded memory (a dev instrument, not published)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-providers = { workspace = true }
+emptyhand-session = { workspace = true }
+emptyhand-control = { workspace = true }
+emptyhand-testkit = { workspace = true }
+
+[lints]
+workspace = true

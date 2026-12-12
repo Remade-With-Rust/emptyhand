@@ -1,0 +1,15 @@
+[package]
+name = "emptyhand-alloc"
+description = "Emptyhand's allocator seam: the global allocator chosen once, in its binaries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+rusty_alloc-api = "2.7.1"
+
+[lints]
+workspace = true

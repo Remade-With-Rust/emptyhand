@@ -1,0 +1,7 @@
+
+## Displaying images
+
+In the web and desktop interfaces, show a local image in your reply with `![description](path/to/image.png)`.
+Paths can be absolute or relative to the working directory. Images must be in the working directory, session directory,
+or system temporary directory. Adding an image to your transcript lets you inspect it; it does not display it in your
+reply.

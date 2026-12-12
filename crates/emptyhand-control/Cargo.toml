@@ -1,0 +1,24 @@
+[package]
+name = "emptyhand-control"
+description = "Emptyhand's session controller, MCP client and ACP server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-providers = { workspace = true }
+emptyhand-session = { workspace = true }
+emptyhand-store = { workspace = true }
+sha2 = "0.11.3"
+base64 = "0.23.1"
+uuid = { version = "1.29.3", features = ["v4"] }
+serde = "1.0.230"
+
+[lints]
+workspace = true

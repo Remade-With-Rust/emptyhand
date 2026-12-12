@@ -1,0 +1,26 @@
+[package]
+name = "emptyhand-store"
+description = "Emptyhand's record of truth: every session's state, entry by entry, encrypted at rest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-session = { workspace = true }
+oxicode = "0.2.6"
+serde = { version = "1.0.230", features = ["derive"] }
+sha2 = "0.11.3"
+spacedb-store = "0.7.4"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+emptyhand-session = { path = "../emptyhand-session" }
+emptyhand-testkit = { path = "../emptyhand-testkit" }

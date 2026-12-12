@@ -1,0 +1,43 @@
+[package]
+name = "emptyhand-cli"
+description = "Emptyhand: the agent harness that leaves the decisions to the model. One bash tool, one prompt, one binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "../../README.md"
+keywords = ["agent", "llm", "harness", "coding-agent", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "emptyhand"
+path = "src/main.rs"
+
+[dependencies]
+emptyhand-eval = { workspace = true }
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-providers = { workspace = true }
+emptyhand-session = { workspace = true }
+emptyhand-store = { workspace = true }
+emptyhand-control = { workspace = true }
+emptyhand-tui = { workspace = true }
+emptyhand-server = { workspace = true }
+emptyhand-alloc = { workspace = true }
+ctrlc = "3.5.4"
+jiff = "1.1.1"
+rpassword = "7.5.5"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+portable-pty = "0.9.0"
+base64 = "0.23.1"
+emptyhand-testkit = { path = "../emptyhand-testkit" }

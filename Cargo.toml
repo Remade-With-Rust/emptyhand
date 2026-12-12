@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# The web and desktop interfaces build with dx and a webview: their own workspaces, out of the CI build of the rest.
+exclude = ["crates/emptyhand-web", "crates/emptyhand-desktop"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+repository = "https://github.com/Remade-With-Rust/emptyhand"
+authors = ["Emptyhand contributors"]
+
+[workspace.dependencies]
+emptyhand-api = { path = "crates/emptyhand-api", version = "0.2.0" }
+emptyhand-providers = { path = "crates/emptyhand-providers", version = "0.2.0" }
+emptyhand-core = { path = "crates/emptyhand-core", version = "0.2.0" }
+emptyhand-session = { path = "crates/emptyhand-session", version = "0.2.0" }
+emptyhand-alloc = { path = "crates/emptyhand-alloc", version = "0.2.0" }
+emptyhand-testkit = { path = "crates/emptyhand-testkit" }
+emptyhand-eval = { path = "crates/emptyhand-eval", version = "0.2.0" }
+emptyhand-store = { path = "crates/emptyhand-store", version = "0.2.0" }
+emptyhand-control = { path = "crates/emptyhand-control", version = "0.2.0" }
+emptyhand-tui = { path = "crates/emptyhand-tui", version = "0.2.0" }
+emptyhand-server = { path = "crates/emptyhand-server", version = "0.2.0" }
+# The floor is the fork's newest tag, so the [patch] below resolves (a crates.io release past it would win otherwise).
+serde_json = { version = "1.0.151", features = ["preserve_order"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# The house JSON fork, whole-graph (building-the-new-internet stack.md §8). Verify with `cargo tree -i serde_json`.
+[patch.crates-io]
+serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", tag = "v1.0.151" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+# H-05: an arithmetic overflow is a panic in release too, never a silent wrap. The harness's time is the model's, so
+# the checks cost nothing measurable.
+overflow-checks = true
+# Unwind, deliberately: the web server catches a panicking request handler and answers 500 instead of dying, and the
+# fuzzer counts panics per input. Both need unwinding.
+panic = "unwind"

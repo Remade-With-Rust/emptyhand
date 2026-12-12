@@ -1,0 +1,25 @@
+{
+ "provider": "openai-responses",
+ "steerable": true,
+ "config": {
+  "mid_turn_steering": "auto"
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Write the file"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

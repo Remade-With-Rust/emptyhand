@@ -1,0 +1,19 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "tool_calls": [
+    {
+     "name": "bash",
+     "args": {
+      "command": "printf hello > hello.txt",
+      "description": "Run a command"
+     }
+    }
+   ]
+  },
+  {
+   "content": "Created hello.txt."
+  }
+ ]
+}

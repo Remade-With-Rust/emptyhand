@@ -1,0 +1,24 @@
+{
+ "provider": "openai-responses",
+ "config": {
+  "status_line": false
+ },
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "echo 1",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Done."
+   }
+  ]
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "base": "r_unicode",
+ "then": [
+  {
+   "message": "Merci ! 日本語でも書いて。",
+   "script": [
+    [
+     {
+      "say": "Nothing else to do."
+     }
+    ]
+   ]
+  }
+ ]
+}

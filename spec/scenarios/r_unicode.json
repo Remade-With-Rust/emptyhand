@@ -1,0 +1,22 @@
+{
+ "provider": "openai-responses",
+ "task": "Écris « bonjour » dans b.txt — merci ✓\n",
+ "script": [
+  [
+   {
+    "call": {
+     "name": "bash",
+     "args": {
+      "command": "printf 'bonjour ✓' > b.txt; cat b.txt",
+      "description": "Run a command"
+     }
+    }
+   }
+  ],
+  [
+   {
+    "say": "Fait ✓"
+   }
+  ]
+ ]
+}

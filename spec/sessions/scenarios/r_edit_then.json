@@ -1,0 +1,15 @@
+{
+ "base": "r_transcript_edit",
+ "then": [
+  {
+   "message": "Anything left?",
+   "script": [
+    [
+     {
+      "say": "Nothing else to do."
+     }
+    ]
+   ]
+  }
+ ]
+}

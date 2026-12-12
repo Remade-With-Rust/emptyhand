@@ -1,0 +1,17 @@
+[package]
+name = "emptyhand-eval"
+description = "Emptyhand's model profiles and tool-call conformance suite, run through the real agent loop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

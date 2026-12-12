@@ -1,0 +1,9 @@
+{
+ "provider": "openai-chat",
+ "script": [
+  {
+   "refusal": "No.",
+   "finish": "content_filter"
+  }
+ ]
+}

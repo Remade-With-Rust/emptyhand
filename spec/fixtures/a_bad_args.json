@@ -1,0 +1,236 @@
+{
+ "scenario": "a_bad_args",
+ "requests": [
+  {
+   "max_tokens": 128000,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Create hello.txt containing hello.\n"
+      }
+     ]
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "cache_control": {
+    "type": "ephemeral"
+   },
+   "output_config": {
+    "effort": "high"
+   },
+   "system": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in <SESSION>/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an image block to <SESSION>/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+   "thinking": {
+    "type": "adaptive"
+   },
+   "tools": [
+    {
+     "name": "bash",
+     "description": "Run a bash command (bash -lc) as <USER> in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "command": {
+        "type": "string"
+       },
+       "timeout_s": {
+        "type": "integer",
+        "description": "seconds before the command is killed"
+       },
+       "description": {
+        "type": "string",
+        "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5–10 English words, or similarly concise in the person's language): ls → 'List files in current directory'; git status → 'Show working tree status'; npm install → 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete → 'Find and delete temporary files recursively'; git reset --hard origin/main → 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' → 'Fetch JSON from URL and extract data array elements'."
+       }
+      },
+      "required": [
+       "command",
+       "description"
+      ],
+      "additionalProperties": false
+     },
+     "eager_input_streaming": true
+    }
+   ],
+   "stream": true
+  },
+  {
+   "max_tokens": 128000,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Create hello.txt containing hello.\n",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "id": "toolu_0_0",
+       "input": {
+        "cmd": "echo hi"
+       },
+       "name": "bash",
+       "type": "tool_use"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_0_0",
+       "content": "bash: missing or invalid argument(s) command; nothing was run. Received: {\"cmd\": \"echo hi\"}"
+      }
+     ]
+    },
+    {
+     "role": "system",
+     "content": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 850) out 40 | $0.00 | <T> min elapsed"
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "cache_control": {
+    "type": "ephemeral"
+   },
+   "output_config": {
+    "effort": "high"
+   },
+   "system": "You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.\n\nTool: bash.\n\nYour editable context is stored in <SESSION>/transcript.json. The framework writes it after every turn. You can edit it to remove, shorten or reorganize anything; if the file changes, your version is what gets sent next. Good context management should reduce overhead and remove irrelevant information from the context so you can stay more focused and do better work. To view an image, add it as an image block to <SESSION>/transcript.json; you will see it on the next turn.\n\nAfter each turn the framework appends one line with the turn number, the current context size, tokens and cost so far, and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.\n",
+   "thinking": {
+    "type": "adaptive"
+   },
+   "tools": [
+    {
+     "name": "bash",
+     "description": "Run a bash command (bash -lc) as <USER> in the workdir from config.json. Returns combined stdout+stderr and the exit code; the process group is killed after timeout_s seconds (default from config.json). For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 &  then read LOG later.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "command": {
+        "type": "string"
+       },
+       "timeout_s": {
+        "type": "integer",
+        "description": "seconds before the command is killed"
+       },
+       "description": {
+        "type": "string",
+        "description": "Required: a clear, concise description of what this command does, in active voice and in the person's language. Never use words like 'complex' or 'risk'; just describe what it does. Use plain words, not internal reasoning. Do not echo the command's text, flags or file paths: the person often reads this description without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (about 5–10 English words, or similarly concise in the person's language): ls → 'List files in current directory'; git status → 'Show working tree status'; npm install → 'Install package dependencies'. For commands harder to parse at a glance (pipes, obscure flags, etc.), add enough context to clarify what they do: find . -name '*.tmp' -delete → 'Find and delete temporary files recursively'; git reset --hard origin/main → 'Discard all local changes and match remote main'; curl -s url | jq '.data[]' → 'Fetch JSON from URL and extract data array elements'."
+       }
+      },
+      "required": [
+       "command",
+       "description"
+      ],
+      "additionalProperties": false
+     },
+     "eager_input_streaming": true
+    }
+   ],
+   "stream": true
+  }
+ ],
+ "paths": [
+  "/v1/messages?beta=true",
+  "/v1/messages?beta=true"
+ ],
+ "auth_headers": [
+  false,
+  false
+ ],
+ "exit": 0,
+ "status": "done",
+ "summary": "Done.",
+ "journal": [
+  "model_call",
+  "tool_call",
+  "model_call",
+  "assistant",
+  "finish"
+ ],
+ "meta": {
+  "turn": 2,
+  "status": "done",
+  "finish_summary": "Done.",
+  "model_calls": 2,
+  "input_tokens": 2001,
+  "cached_tokens": 1700,
+  "cache_write_tokens": 100,
+  "output_tokens": 80,
+  "reasoning_tokens": 0,
+  "cost_usd": 0.00871,
+  "last_context_tokens": 1001,
+  "tool_calls": 1,
+  "bash_calls": 0,
+  "transcript_edits": 0,
+  "cost_known": true
+ },
+ "transcript": [
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "Create hello.txt containing hello.\n"
+    }
+   ]
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "id": "toolu_0_0",
+     "input": {
+      "cmd": "echo hi"
+     },
+     "name": "bash",
+     "type": "tool_use"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "tool_use_id": "toolu_0_0",
+     "content": "bash: missing or invalid argument(s) command; nothing was run. Received: {\"cmd\": \"echo hi\"}"
+    }
+   ]
+  },
+  {
+   "role": "system",
+   "content": "[harness] turn 1 | context 1,000 tokens | total in 1,000 (cached 850) out 40 | $0.00 | <T> min elapsed"
+  },
+  {
+   "role": "assistant",
+   "content": [
+    {
+     "text": "Done.",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "role": "user",
+   "content": [
+    {
+     "type": "text",
+     "text": "[harness] turn 2 | context 1,001 tokens | total in 2,001 (cached 1,700) out 80 | $0.01 | <T> min elapsed"
+    }
+   ]
+  }
+ ],
+ "files": {},
+ "outputs": []
+}

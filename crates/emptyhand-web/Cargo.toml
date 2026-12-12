@@ -1,0 +1,35 @@
+[package]
+name = "emptyhand-web"
+description = "Emptyhand's page: the browser and desktop interface, in Dioxus"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Built with dx for the browser (wasm32): its own workspace, out of the CI build of the rest (plan §4).
+[workspace]
+
+[dependencies]
+dioxus = { version = "0.7.10", features = ["web"] }
+wasm-bindgen = "0.2.128"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+futures-util = "0.3"
+futures-channel = "0.3"
+# the house regex engine (Oniguruma remade): md.js's patterns as they are. No allocator of its own in a page.
+rusty_expressions = { version = "0.2.6", default-features = false }
+serde_json = { version = "1.0.151", features = ["preserve_order"] }
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Location", "History",
+    "EventSource", "MessageEvent", "Request", "RequestInit", "Response", "Headers", "Url", "UrlSearchParams",
+    "HtmlTextAreaElement", "HtmlInputElement", "KeyboardEvent", "MediaQueryList", "Navigator", "Clipboard",
+    "DomRect", "ScrollToOptions", "ScrollBehavior", "Event", "EventTarget", "AbortController", "AbortSignal",
+    "File", "FileList", "FileReader", "Blob", "DataTransfer", "HtmlDialogElement", "Performance", "console", "CssStyleDeclaration", "DomTokenList"] }
+
+[patch.crates-io]
+serde_json = { git = "https://github.com/Remade-With-Rust/rusty_json_turbo", tag = "v1.0.151" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+crates/emptyhand-core/text/** -text
+spec/fixtures/** -text
+spec/scenarios/** -text
+*.png binary
+
+# Development tooling (recorders, benchmark adapters, measurement tools, test helpers) is kept out of GitHub's
+# language statistics, so they describe what ships.
+spec/** linguist-vendored
+tools/** linguist-vendored
+integrations/** linguist-vendored
+crates/*/tests/support/** linguist-vendored

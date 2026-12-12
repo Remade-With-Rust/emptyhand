@@ -1,0 +1,30 @@
+[package]
+name = "emptyhand-server"
+description = "Emptyhand's local web server: the sessions of this machine in a browser and the desktop app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+# web/ is the built page (tools/publish.sh copies it in; not in git): a published crate serves its interface
+include = ["Cargo.toml", "build.rs", "src/**", "web/**", "LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[dependencies]
+serde_json = { workspace = true }
+emptyhand-api = { workspace = true }
+emptyhand-core = { workspace = true }
+emptyhand-providers = { workspace = true }
+emptyhand-session = { workspace = true }
+emptyhand-store = { workspace = true }
+emptyhand-control = { workspace = true }
+base64 = "0.23.1"
+getrandom = "0.4.4"
+portable-pty = "0.9.0"
+shlex = "2.0.1"
+sha2 = "0.11.3"
+uuid = { version = "1.29.3", features = ["v4"] }
+hmac = "0.13.0"
+
+[lints]
+workspace = true
