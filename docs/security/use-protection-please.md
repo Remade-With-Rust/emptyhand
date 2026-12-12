@@ -10,7 +10,7 @@ longer has (SKILL.md §3.1)
 **Compliance**: none — a local developer tool; no service, no hosted data processing (scope triage: the skill's `COMPLIANCE.md` §1)
 **Architect**: [Tim Almond](https://github.com/Ttimmahlax)
 **Audit depth**: survey (static reading of code and config; no tool probes executed)
-**Audited**: 2026-12-10 by Claude (static audit for Phase 9) · **Next review**: before the first public release, then 2027-03-10
+**Audited**: 2026-12-10 by Claude (static audit for Phase 9); gates re-checked with tools 2026-12-12 (deep for H-08, H-09) · **Next review**: 2027-03-10
 
 > Source of truth for this unit's hardening status. The status table in `docs/security/README.md` is
 > **generated from this file** — edit here, then run:
@@ -60,7 +60,7 @@ Evidence; excluded from the totals).
 | H-09 | ★ Vulnerability scan clean (`cargo audit`) | Completed | `cargo audit --deny warnings` exit 0 on the root, web and desktop lockfiles, 2026-12-12. Ignored: RUSTSEC-2023-0089 and RUSTSEC-2026-0574..0582 (heapless 0.7 through spacedb-store -> postcard; postcard uses only Vec/String; reasons dated in deny.toml; fix belongs in spacedb-store). In CI per PR and weekly | |
 | H-10 | ★ `cargo vet` coverage complete | Incomplete | No `supply-chain/` directory | |
 | H-11 | Unsafe inventory measured and trending down (geiger) | Incomplete | geiger not run. Static: workspace `unsafe_code = "deny"`; grep finds `unsafe` only in testkit (`set_var`, test helper) and the untracked in-progress `crates/emptyhand-fuzz` (counting allocator) | |
-| H-12 | ★ SBOM generated and published with releases | Incomplete | No release, no SBOM step | |
+| H-12 | ★ SBOM generated and published with releases | Completed | CycloneDX 1.5 SBOMs for `emptyhand-cli` and `emptyhand-runtime` (`cargo cyclonedx`) attached to the v0.2.0 GitHub release (2026-12-12) | |
 | H-13 | Git deps pinned; no unknown registries or sources | Completed | The one git source is the `rusty_json_turbo` patch at `tag = "v1.0.151"`, allow-listed in deny.toml; `unknown-registry` and `unknown-git` denied; `cargo deny check` sources ok (2026-12-12) | |
 | H-14 | Dependency freshness reviewed, human-in-the-loop updates | Completed | `.github/dependabot.yml`: cargo and actions, weekly, each a PR for review. `cargo update` run for 0.2.0 (2026-12-12) | |
 
@@ -131,7 +131,7 @@ Evidence; excluded from the totals).
 | ID | Gate | Status | Evidence | Target |
 |---|---|---|---|---|
 | H-37 | CI runs the hardening gate on every PR | Incomplete | ci.yml per PR: build, test, clippy (`-D warnings`), fmt, deny (root, web, desktop), audit (all three lockfiles); actions pinned by commit SHA; `permissions: contents: read`; weekly scheduled run. Missing: vet, Miri and a fuzz-regression job, per PR or on a schedule | |
-| H-38 | Releases signed, attested, and changelogged for security | Incomplete | No tags, no CHANGELOG, no release process | |
+| H-38 | Releases signed, attested, and changelogged for security | Incomplete | CHANGELOG.md calls out each security fix; v0.2.0 is an annotated tag with SBOMs attached. Not signed, and no provenance attestation | |
 | H-39 | ★ `SECURITY.md` with a coordinated disclosure process | Completed | `SECURITY.md`: private GitHub advisories; acknowledgement 3 business days, assessment 10, High/Critical fix 30 days; disclosure at fix or 90 days; supported versions | |
 | H-40 | Advisory monitoring and scheduled re-audit | Completed | CI runs deny and audit every Monday (cron) against the RustSec feed; Dependabot weekly; full re-audit 2027-03-10 (header) | |
 | H-41 | ★ Residual risks listed and accepted; waivers time-bounded | Incomplete | Register drafted below; no owner acceptance or review dates yet | |
