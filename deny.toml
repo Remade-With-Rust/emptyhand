@@ -1,11 +1,22 @@
 # cargo-deny: what may enter the dependency graph (building-the-new-internet gates G2, G6).
 [graph]
 all-features = false
+# The platforms Emptyhand ships for: dependencies only another platform builds (wry's Android-only dom_query, which
+# brings MPL-2.0 CSS crates) are not part of any binary and are not judged.
+targets = [
+    "x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin", "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
+    "wasm32-unknown-unknown",
+]
 
 [licenses]
 allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Unicode-3.0",
          "Zlib", "CDLA-Permissive-2.0", "OpenSSL"]
 confidence-threshold = 0.9
+# One exception, for the desktop app only: option-ext (about 50 lines, unmodified), reached through wry -> dirs on
+# Linux and macOS. MPL-2.0's copyleft covers that crate's own files, not Emptyhand's. Reviewed 2026-12-12.
+exceptions = [{ crate = "option-ext", allow = ["MPL-2.0"] }]
 
 [bans]
 multiple-versions = "warn"
