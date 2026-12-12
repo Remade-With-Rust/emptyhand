@@ -382,7 +382,7 @@ fn ModelPicker(menu: Menu) -> Element {
                 oninput: move |e| query.set(e.value()),
                 onkeydown: move |e: KeyboardEvent| {
                     if e.key() == Key::Escape { *MENU.write() = None; app::focus_input(); }
-                    if e.key() == Key::Enter { if let Some((n, _)) = shown_first(&query.read(), &available_clone()) { app::run_act(Act::Model(n)); app::focus_input(); } }
+                    if e.key() == Key::Enter && let Some((n, _)) = shown_first(&query.read(), &available_clone()) { app::run_act(Act::Model(n)); app::focus_input(); }
                 }
             }
             div { class: "model-list", id: "model-list", role: "listbox", "aria-label": "Models",

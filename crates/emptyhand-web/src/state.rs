@@ -73,7 +73,6 @@ pub enum Act {
     Effort(String),
     Branch(i64),
     Help,
-    Diff,
     CopyLast,
     NewSession,
     MoreActions(String),

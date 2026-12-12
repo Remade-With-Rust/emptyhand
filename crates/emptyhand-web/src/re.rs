@@ -109,27 +109,6 @@ impl Re {
         out.push_str(&text[last.min(text.len())..]);
         out
     }
-
-    /// `String.split` with a pattern that has groups: the pieces between matches, and the groups in between.
-    pub fn split_keep(&self, text: &str) -> Vec<String> {
-        let mut out = Vec::new();
-        let (mut at, mut last) = (0, 0);
-        while at < text.len() {
-            let Some(m) = self.find_at(text, at) else { break };
-            if m.range.is_empty() {
-                at = next_char(text, at);
-                continue;
-            }
-            out.push(text[last..m.range.start].to_string());
-            for g in 1..m.groups.len() {
-                out.push(m.g(g).to_string());
-            }
-            last = m.range.end;
-            at = m.range.end;
-        }
-        out.push(text[last..].to_string());
-        out
-    }
 }
 
 fn next_char(text: &str, at: usize) -> usize {

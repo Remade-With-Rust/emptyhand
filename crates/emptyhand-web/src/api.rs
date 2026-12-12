@@ -19,12 +19,11 @@ thread_local! {
     static TOKEN: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-/// What a refused request says: the server's message, its code, its status.
+/// What a refused request says: the server's message, its code and its body.
 #[derive(Debug, Clone)]
 pub struct ApiError {
     pub message: String,
     pub code: String,
-    pub status: u16,
     pub data: Value,
 }
 
@@ -75,7 +74,7 @@ pub fn token() -> String {
 }
 
 fn gone() -> ApiError {
-    ApiError { message: GONE.into(), code: "gone".into(), status: 0, data: Value::Null }
+    ApiError { message: GONE.into(), code: "gone".into(), data: Value::Null }
 }
 
 async fn request(path: &str, body: Option<&Value>) -> Result<web_sys::Response> {
@@ -103,12 +102,12 @@ async fn read(resp: web_sys::Response) -> Result<Value> {
     };
     let data: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({"error": format!("The server answered {status}.")}));
     if status == 401 || status == 403 {
-        return Err(ApiError { message: STALE.into(), code: "stale".into(), status, data });
+        return Err(ApiError { message: STALE.into(), code: "stale".into(), data });
     }
     if !(200..300).contains(&status) {
         let message = data.get("error").and_then(Value::as_str).unwrap_or("The request failed.").to_string();
         let code = data.get("code").and_then(Value::as_str).unwrap_or("").to_string();
-        return Err(ApiError { message, code, status, data });
+        return Err(ApiError { message, code, data });
     }
     Ok(data)
 }
@@ -174,9 +173,6 @@ impl Stream {
         Some(Self { source, _message: message, _error: error })
     }
 
-    pub fn close(&self) {
-        self.source.close();
-    }
 }
 
 impl Drop for Stream {

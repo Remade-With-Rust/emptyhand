@@ -44,7 +44,7 @@ pub fn short(path: &str) -> String {
 }
 
 pub fn base_name(path: &str) -> String {
-    path.split(['/', '\\']).filter(|p| !p.is_empty()).next_back().unwrap_or("/").to_string()
+    path.split(['/', '\\']).rfind(|p| !p.is_empty()).unwrap_or("/").to_string()
 }
 
 /// `?cwd=...` or `?no_project=1` for where the page is.
@@ -643,7 +643,7 @@ pub fn run_act(act: Act) {
                                                     text: "Open one, then Unarchive it from its menu to list it again.".into(), options });
             Ok(())
         }),
-        Act::Changes | Act::Diff => {
+        Act::Changes => {
             let Some(sid) = SESSION.cloned() else { toast("there is no session yet", None); return };
             guard(async move {
                 let data = api::get(&format!("/api/sessions/{sid}/changes")).await?;

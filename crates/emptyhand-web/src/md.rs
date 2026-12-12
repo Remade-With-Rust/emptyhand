@@ -625,11 +625,7 @@ fn lang_of(path: &str) -> &'static str {
 
 /// A unified diff as one block per file, each line with its number (the new file's, or the old one's for a removed
 /// line), marked as added, removed, a hunk header or context; `split` pairs removed and added lines side by side.
-pub fn diff_html(patch: &str, split: bool) -> String {
-    diff_html_with(patch, split, None)
-}
-
-/// The same, with each file's tools under it: Comment / feedback, and (`Some(true)`) Revert this file.
+/// `tools` adds each file's tools under it: Comment / feedback, and (`Some(true)`) Revert this file.
 pub fn diff_html_with(patch: &str, split: bool, tools: Option<bool>) -> String {
     let mut files: Vec<(String, Vec<String>)> = Vec::new();
     let skip = Re::new(r"^(index |--- |\+\+\+ |new file|deleted file|old mode|new mode|similarity)");

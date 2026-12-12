@@ -197,7 +197,7 @@ fn Connect(id: String, creds: Vec<Value>, on_back: EventHandler<()>) -> Element 
         app::guard(async move {
             if local.is_some() {
                 if a.is_empty() || m.is_empty() {
-                    return Err(api::ApiError { message: "Give the address and the model's name.".into(), code: String::new(), status: 400, data: Value::Null });
+                    return Err(api::ApiError { message: "Give the address and the model's name.".into(), code: String::new(), data: Value::Null });
                 }
                 let mut values = json!({"provider": "openai-chat", "api_base": a, "model": m});
                 if k.is_empty() { values["auth"] = json!("none"); values["api_key_env"] = Value::Null; } else {

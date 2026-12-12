@@ -71,12 +71,10 @@ fn global_key(e: KeyboardEvent) {
                 e.prevent_default();
                 app::clear_session();
             }
-            "f" => {
-                if SESSION.read().is_some() {
-                    e.prevent_default();
-                    let v = FIND.read().is_some();
-                    *FIND.write() = if v { None } else { Some(String::new()) };
-                }
+            "f" if SESSION.read().is_some() => {
+                e.prevent_default();
+                let v = FIND.read().is_some();
+                *FIND.write() = if v { None } else { Some(String::new()) };
             }
             _ => {}
         },
