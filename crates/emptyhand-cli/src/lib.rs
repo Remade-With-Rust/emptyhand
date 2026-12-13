@@ -32,6 +32,7 @@ Options:
   --provider NAME        openai-responses (default) or openai-chat (any OpenAI-compatible server)
   --api-base URL         API base, e.g. http://127.0.0.1:8080/v1 for llama-server
   --tools-only           no shell: the model's only tools are the MCP servers' tools, called directly
+  --mcp-native           bash, and beside it the MCP servers' tools as the model's own (each call held to its schema)
   --api-key-env NAME     environment variable holding the API key
   --version
 
@@ -41,6 +42,7 @@ Commands:
   sessions [--all] [--limit N]     list sessions (here, or everywhere)
   sessions export ID [--html] [-o FILE]   a session as Markdown (or a web page)
   sessions rm ID [-y]    delete a session
+  sessions mark ID pass|fail [--why TEXT]   record how a session went (trace export carries it, for training)
   sessions import DIR    bring in a Freehand session directory (~/.freehand/sessions/<id>)
   sessions export ID --freehand DIR       write a session out as a Freehand session directory
   skills                 the skills a session here is told about
@@ -127,6 +129,9 @@ fn parse(argv: Vec<String>) -> Result<Args, String> {
             "--json" => a.json = true,
             "--tools-only" => {
                 a.overrides.insert("tools_only".into(), json!(true));
+            }
+            "--mcp-native" => {
+                a.overrides.insert("mcp_native".into(), json!(true));
             }
             "-c" | "--continue" => a.cont = true,
             "--fork" | "--fork-session" => a.fork = true,
@@ -424,7 +429,7 @@ fn cmd_models(args: &Args) -> i32 {
 
 fn cmd_sessions(args: &Args, cwd: &Path) -> i32 {
     // sessions [list|export|rm|import] [ID|DIR] [--all] [--limit N] [-o FILE] [--html] [-y] [--freehand DIR]
-    let valued = ["--limit", "-o", "--output", "--freehand"];
+    let valued = ["--limit", "-o", "--output", "--freehand", "--why"];
     let mut words = Vec::new();
     let mut i = 0;
     while i < args.rest.len() {
@@ -439,6 +444,35 @@ fn cmd_sessions(args: &Args, cwd: &Path) -> i32 {
         i += 1;
     }
     let flag = |f: &[&str]| args.rest.iter().any(|a| f.contains(&a.as_str()));
+    if words.first() == Some(&"mark") {
+        // sessions mark ID pass|fail [--why TEXT]: the session's outcome, which `trace export` carries into its rows
+        let (Some(id), Some(verdict)) = (words.get(1), words.get(2)) else {
+            eprintln!("sessions mark ID pass|fail [--why TEXT]");
+            return 2;
+        };
+        if !["pass", "fail"].contains(verdict) {
+            eprintln!("sessions mark: the outcome is pass or fail, not {verdict:?}");
+            return 2;
+        }
+        let Some(d) = session::find(id) else {
+            eprintln!("No single session matches {id:?} (see `emptyhand sessions`).");
+            return 1;
+        };
+        let why = option(&args.rest, "--why").unwrap_or_default();
+        return match session::trajectory::set_outcome(&d, verdict, "person", why) {
+            Ok(()) => {
+                println!(
+                    "Marked {} {verdict}.",
+                    d.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+                );
+                0
+            }
+            Err(e) => {
+                eprintln!("cannot write the outcome: {e}");
+                1
+            }
+        };
+    }
     let (action, id) = match words.as_slice() {
         [] => ("list", None),
         [a] if ["list", "export", "rm", "import"].contains(a) => (*a, None),
@@ -1576,7 +1610,8 @@ fn run_print(task: &str, cwd: &Path, args: &Args) -> i32 {
             }
             // A tools-only session gets its tools as tools, so its first message names no servers to reach from bash.
             let no_servers: &[String] = &[];
-            let only = session::tools_only(&overrides);
+            // Tools-only and hybrid sessions get the MCP tools as tools: no note, no index.
+            let only = session::tools_only(&overrides) || session::mcp_native(&overrides);
             let names = only.then_some(no_servers);
             let index = if only { None } else { emptyhand_control::mcp_tools::settings_index() };
             let task_md =

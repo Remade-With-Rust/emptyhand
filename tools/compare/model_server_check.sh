@@ -3,7 +3,7 @@
 # Emptyhand release, and post the table in both repos.
 #   1. what Emptyhand sees: the server's kind and its context window (`emptyhand models`)
 #   2. the tool-use suite (`emptyhand eval`)
-#   3. an MCP task, 3 runs in bash mode and 3 in --tools-only: add two notes, report the count
+#   3. an MCP task, 3 runs each in bash mode, --mcp-native (hybrid) and --tools-only: add two notes, report the count
 # Usage: tools/compare/model_server_check.sh API_BASE MODEL      Env: EMPTYHAND (default emptyhand), RUNS (3)
 set -u
 API_BASE=$1; MODEL=$2; EMPTYHAND=${EMPTYHAND:-emptyhand}; RUNS=${RUNS:-3}
@@ -16,12 +16,12 @@ echo "== 2. the tool-use suite"
 "$EMPTYHAND" eval --provider openai-chat --api-base "$API_BASE" --model "$MODEL"
 echo "== 3. an MCP task (two notes, then the count)"
 PROMPT="Using the notes MCP server, add a note saying alpha and a note saying beta, then tell me how many notes there are."
-for mode in bash tools-only; do
+for mode in ${MODES:-bash mcp-native tools-only}; do
   for i in $(seq 1 "$RUNS"); do
     R=$(mktemp -d); mkdir -p "$R/home" "$R/work"
     export EMPTYHAND_HOME="$R/home"
     "$EMPTYHAND" mcp add notes --env "NOTES_LOG=$R/calls.jsonl" -- "$PY" "$HERE/fake_notes_mcp.py" >/dev/null
-    flag=(); [ "$mode" = tools-only ] && flag=(--tools-only)
+    flag=(); [ "$mode" = tools-only ] && flag=(--tools-only); [ "$mode" = mcp-native ] && flag=(--mcp-native)
     t0=$(date +%s)
     (cd "$R/work" && timeout 300 "$EMPTYHAND" --provider openai-chat --api-base "$API_BASE" --model "$MODEL" "${flag[@]}" \
         -p "$PROMPT" > "$R/reply.txt" 2> "$R/activity.txt"); code=$?

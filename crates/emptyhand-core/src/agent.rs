@@ -280,6 +280,8 @@ pub struct Agent {
     pub tools_gate: Option<Arc<Gate>>,
     /// Tools offered beside bash (or instead of it, in a `tools_only` session): MCP servers' tools as the model's own.
     pub tool_host: Option<Box<dyn ToolHost>>,
+    /// Tools the model server reported as not held to their schemas (`mylodon serve`), each said once.
+    loose_tools_said: std::collections::BTreeSet<String>,
 }
 
 /// Tools the model calls by name, served from outside the core (the MCP servers a session was set up with).
@@ -429,6 +431,22 @@ impl Agent {
             meta_tap: None,
             tools_gate: None,
             tool_host: None,
+            loose_tools_said: std::collections::BTreeSet::new(),
+        }
+    }
+
+    /// Tell the person, once a tool, when the model server says it could not hold a tool's calls to its schema
+    /// (`mylodon serve`'s `tools_loose`): a hybrid or tools-only session's guarantee does not cover that tool.
+    fn say_loose_tools(&mut self, resp: &Obj) {
+        let loose = resp.get("mylodon").and_then(|m| m.get("tools_loose")).and_then(Value::as_array).cloned();
+        for t in loose.unwrap_or_default() {
+            let name = py::str_of(t.get("name"));
+            if self.loose_tools_said.insert(name.clone()) {
+                let why = py::str_or_empty(t.get("why"));
+                let msg = format!("the model server does not hold {name}'s calls to its schema ({why})");
+                self.log(&msg);
+                self.journal("server_warning", json!({"tool": name, "why": why}));
+            }
         }
     }
 
@@ -437,11 +455,22 @@ impl Agent {
         truthy(self.cfg.get("tools_only"))
     }
 
+    /// A hybrid session: bash, and beside it the tool host's tools as the model's own (config `mcp_native`), so every
+    /// MCP call is made against its schema while bash stays for everything else.
+    pub fn mcp_native(&self) -> bool {
+        truthy(self.cfg.get("mcp_native"))
+    }
+
     pub fn tools(&self) -> Vec<Value> {
+        let host = || self.tool_host.as_ref().map(|h| h.specs()).unwrap_or_default();
         if self.tools_only() {
-            return self.tool_host.as_ref().map(|h| h.specs()).unwrap_or_default();
+            return host();
         }
-        text::tool_specs(&self.user)
+        let mut tools = text::tool_specs(&self.user);
+        if self.mcp_native() {
+            tools.extend(host());
+        }
+        tools
     }
 
     pub fn state_dir(&self) -> &Path {
@@ -1929,6 +1958,7 @@ impl Agent {
                 p.observe(&reply);
             }
             self.items.extend(new_items);
+            self.say_loose_tools(&resp);
             if incomplete {
                 let details = resp.get("incomplete_details").cloned().unwrap_or(Value::Null);
                 self.notes.push(format!("[harness] the model response was cut off: {}", py::dumps(&details, true)));
@@ -2055,4 +2085,26 @@ fn read_output(path: &Path) -> Vec<u8> {
     let _ = f.seek(SeekFrom::Start(size - 2_000_000));
     let _ = f.read_to_end(&mut raw);
     raw
+}
+
+#[cfg(test)]
+mod loose_tool_tests {
+    use super::*;
+
+    #[test]
+    fn a_tool_the_server_cannot_hold_is_reported_once() {
+        let d = std::env::temp_dir().join(format!("eh-loose-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        let mut a = Agent::new(&d);
+        a.io.log_to_stderr = false;
+        let resp = obj(
+            json!({"mylodon": {"tools_held": ["notes__add"], "tools_loose": [{"name": "odd", "why": "only local $refs"}]}}),
+        );
+        a.say_loose_tools(&resp);
+        a.say_loose_tools(&resp);
+        let journal = fs::read_to_string(d.join("log").join("journal.jsonl")).unwrap_or_default();
+        assert_eq!(journal.matches("\"server_warning\"").count(), 1, "{journal}");
+        assert!(journal.contains("only local $refs"), "{journal}");
+        let _ = fs::remove_dir_all(&d);
+    }
 }

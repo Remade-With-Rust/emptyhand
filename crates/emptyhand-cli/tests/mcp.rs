@@ -442,3 +442,47 @@ fn a_tools_only_session_offers_the_servers_tools_and_no_shell() {
     assert!(outputs.iter().any(|o| o.starts_with("direct | roots: -32601 | token: secret-1")), "{outputs:?}");
     assert!(outputs.iter().any(|o| o.contains("unknown tool bash: this session has no shell")), "{outputs:?}");
 }
+
+#[test]
+fn a_hybrid_session_offers_bash_and_the_servers_tools_as_its_own() {
+    let Some(py) = python() else { return };
+    let e = Env::new();
+    add_stdio(&e, &py);
+    let work = e.root.join("work");
+    std::fs::create_dir_all(&work).expect("work");
+    let fake = emptyhand_testkit::Fake::start(
+        "openai-responses",
+        vec![
+            // An MCP call made directly, held to its schema; then a shell command, which this session still has.
+            json!([{"call": {"name": "files__echo", "args": {"text": "native"}}}]),
+            json!([{"call": {"name": "bash", "args": {"command": "echo from-bash", "description": "a shell command"}}}]),
+            json!([{"say": "Done."}]),
+        ],
+        vec![],
+    );
+    let mut c = Command::new(env!("CARGO_BIN_EXE_emptyhand"));
+    c.args(["--api-base", &fake.url, "--model", "fake", "--mcp-native", "-p", "use the echo tool"])
+        .current_dir(&work)
+        .env("EMPTYHAND_HOME", &e.home)
+        .env("MY_SECRET", "secret-1")
+        .env("OPENAI_API_KEY", "sk-test")
+        .env_remove("EMPTYHAND_SESSION");
+    let o = c.output().expect("run");
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let seen = fake.seen.lock().expect("seen");
+    let names: Vec<&str> =
+        seen.requests[0]["tools"].as_array().expect("tools").iter().filter_map(|t| t["name"].as_str()).collect();
+    assert!(names.contains(&"bash") && names.contains(&"files__echo"), "{names:?}");
+    // The tools are the model's own, so the first message names no servers to reach from bash.
+    let first = seen.requests[0]["input"][0]["content"][0]["text"].as_str().unwrap_or("").to_string();
+    assert!(!first.contains("<mcp_servers>"), "{first}");
+    let outputs: Vec<String> = seen
+        .requests
+        .iter()
+        .flat_map(|r| r["input"].as_array().cloned().unwrap_or_default())
+        .filter(|i| i["type"] == "function_call_output")
+        .filter_map(|i| i["output"].as_str().map(str::to_string))
+        .collect();
+    assert!(outputs.iter().any(|o| o.starts_with("native | roots: -32601 | token: secret-1")), "{outputs:?}");
+    assert!(outputs.iter().any(|o| o.contains("from-bash")), "{outputs:?}");
+}

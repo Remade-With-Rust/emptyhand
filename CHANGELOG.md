@@ -3,6 +3,20 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## Unreleased
+
+### Added
+
+- **Hybrid sessions** (`--mcp-native`, or `"mcp_native": true` in the settings). Bash, and beside it every MCP
+  server's tool as the model's own function tool (`<server>__<tool>`, with the server's schema). Each MCP call is a
+  structured call, which a server with constrained tool calls (Mylodon) holds to the tool's schema. Bash stays
+  available for everything else.
+- **Outcome labels for training.** `trace export` rows carry `meta.outcome` (`pass`, `fail` or `unknown`), so a
+  trainer can leave out failed sessions. `emptyhand eval` records each check's verdict as its session's outcome, and
+  `emptyhand sessions mark ID pass|fail [--why TEXT]` records a person's.
+- When a model server reports a tool it cannot hold to its schema (`mylodon serve`'s `tools_loose`), the session's
+  log says so once for that tool.
+
 ## 0.3.0 — 2026-12-13
 
 ### Added

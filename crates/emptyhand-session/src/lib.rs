@@ -44,6 +44,7 @@ pub const USER_SETTINGS: &[&str] = &[
     "model_options",
     "service_tier",
     "tools_only",
+    "mcp_native",
 ];
 pub const PROVIDER_SETTINGS: &[&str] = &[
     "model",
@@ -1069,6 +1070,14 @@ pub fn tools_only(overrides: &Obj) -> bool {
     match overrides.get("tools_only") {
         Some(v) => py::truthy(Some(v)),
         None => py::truthy(load_settings().get("tools_only")),
+    }
+}
+
+/// Whether new sessions here offer MCP tools natively beside bash: `--mcp-native`, else the settings' `mcp_native`.
+pub fn mcp_native(overrides: &Obj) -> bool {
+    match overrides.get("mcp_native") {
+        Some(v) => py::truthy(Some(v)),
+        None => py::truthy(load_settings().get("mcp_native")),
     }
 }
 

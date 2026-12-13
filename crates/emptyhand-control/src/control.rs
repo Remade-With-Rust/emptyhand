@@ -1218,7 +1218,8 @@ impl Controller {
         let refresh = lock(&self.mcp_refresh).take();
         if fresh {
             let trusted = agent.cfg.get("project_instructions").is_none_or(|v| *v != json!(false));
-            let names = if agent.tools_only() { Some(Vec::new()) } else { lock(&self.mcp_names).clone() };
+            let names =
+                if agent.tools_only() || agent.mcp_native() { Some(Vec::new()) } else { lock(&self.mcp_names).clone() };
             // The settings' servers get a tool index; an ACP client's own servers (named here) are named only.
             let index = if names.is_none() { crate::mcp_tools::settings_index() } else { None };
             text_sent =

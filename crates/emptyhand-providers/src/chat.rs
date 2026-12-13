@@ -515,6 +515,7 @@ impl Chat {
         let mut reasoning_details: Vec<Value> = Vec::new();
         let mut calls: BTreeMap<i64, Value> = BTreeMap::new();
         let mut usage = json!({});
+        let mut server_report = Value::Null;
         let mut done = false;
         let mut started_reasoning = false;
         let mut refused = false;
@@ -545,6 +546,10 @@ impl Chat {
             }
             if truthy(chunk.get("usage")) {
                 usage = chunk["usage"].clone();
+            }
+            // `mylodon serve` says which offered tools its grammar holds to their schemas (the last chunk).
+            if truthy(chunk.get("mylodon")) {
+                server_report = chunk["mylodon"].clone();
             }
             for choice in chunk.get("choices").and_then(Value::as_array).cloned().unwrap_or_default() {
                 let delta = choice.get("delta").filter(|d| truthy(Some(d))).cloned().unwrap_or(json!({}));
@@ -660,6 +665,9 @@ impl Chat {
         out.insert("output".into(), msg);
         out.insert("usage".into(), Self::usage(&usage));
         out.insert("model".into(), model);
+        if !server_report.is_null() {
+            out.insert("mylodon".into(), server_report);
+        }
         out.insert("status".into(), json!(if length { "incomplete" } else { "completed" }));
         out.insert(
             "refusal".into(),

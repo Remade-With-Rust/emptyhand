@@ -56,6 +56,26 @@ fn strip_wire(v: &mut Value) {
     }
 }
 
+/// Where a session's outcome is kept: `{"outcome": "pass"|"fail", "by": "eval"|"person", "why": ..., "at": ...}`.
+pub const OUTCOME_FILE: &str = "outcome.json";
+
+/// A session's outcome for training: "pass" or "fail" when an eval or a person said so, else "unknown". A trainer
+/// keeps the passes and the unknowns and can leave out the failures (rejection sampling).
+pub fn outcome(d: &Path) -> String {
+    std::fs::read_to_string(d.join(OUTCOME_FILE))
+        .ok()
+        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        .and_then(|v| v.get("outcome").and_then(Value::as_str).map(str::to_string))
+        .filter(|o| o == "pass" || o == "fail")
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// Record a session's outcome (`outcome` is "pass" or "fail"; `by` who decided: "eval" or "person").
+pub fn set_outcome(d: &Path, outcome: &str, by: &str, why: &str) -> std::io::Result<()> {
+    let rec = json!({"outcome": outcome, "by": by, "why": why, "at": jiff::Timestamp::now().to_string()});
+    std::fs::write(d.join(OUTCOME_FILE), serde_json::to_string_pretty(&rec).unwrap_or_default() + "\n")
+}
+
 /// The training rows of session directory `d`; none when it has no call trace.
 #[must_use]
 pub fn rows(d: &Path) -> Vec<Value> {
@@ -118,7 +138,7 @@ pub fn rows(d: &Path) -> Vec<Value> {
             "messages": messages,
             "tools": body.get("tools").and_then(Value::as_array).into_iter().flatten().map(chat_tool).collect::<Vec<_>>(),
             "meta": {"session": session, "request": n, "turn": rec.get("turn"), "provider": provider_name,
-                     "model": cfg.get("model"), "format": format},
+                     "model": cfg.get("model"), "format": format, "outcome": outcome(d)},
         });
         strip_wire(&mut row);
         out.push(row);
@@ -128,6 +148,22 @@ pub fn rows(d: &Path) -> Vec<Value> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_session_s_outcome_is_pass_fail_or_unknown() {
+        let d = std::env::temp_dir().join(format!("eh-outcome-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).expect("dir");
+        assert_eq!(outcome(&d), "unknown");
+        set_outcome(&d, "fail", "person", "wrong file").expect("write");
+        assert_eq!(outcome(&d), "fail");
+        set_outcome(&d, "pass", "eval", "").expect("write");
+        assert_eq!(outcome(&d), "pass");
+        // anything else written by hand counts as unknown, never as a pass
+        std::fs::write(d.join(OUTCOME_FILE), r#"{"outcome": "maybe"}"#).expect("write");
+        assert_eq!(outcome(&d), "unknown");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     use super::*;
 
     #[test]

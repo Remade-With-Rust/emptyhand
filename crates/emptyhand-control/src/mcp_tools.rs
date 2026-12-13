@@ -131,24 +131,34 @@ impl ToolHost for McpTools {
     }
 }
 
-/// Whether the session in `dir` is tools-only (its config.json says `"tools_only": true`).
-pub fn session_is_tools_only(dir: &std::path::Path) -> bool {
+fn session_flag(dir: &std::path::Path, key: &str) -> bool {
     std::fs::read_to_string(dir.join("config.json"))
         .ok()
         .and_then(|t| emptyhand_api::pyjson::loads(&t).ok())
-        .is_some_and(|c| py::truthy(c.get("tools_only")))
+        .is_some_and(|c| py::truthy(c.get(key)))
 }
 
-/// Give a tools-only session in `dir` the settings' MCP servers' tools. Returns what to tell the person: each
+/// Whether the session in `dir` is tools-only (its config.json says `"tools_only": true`).
+pub fn session_is_tools_only(dir: &std::path::Path) -> bool {
+    session_flag(dir, "tools_only")
+}
+
+/// Whether the session in `dir` offers its MCP tools natively, beside bash (`"mcp_native": true`).
+pub fn session_is_mcp_native(dir: &std::path::Path) -> bool {
+    session_flag(dir, "mcp_native")
+}
+
+/// Give a tools-only or hybrid (`mcp_native`) session in `dir` the settings' MCP servers' tools. Returns what to tell the person: each
 /// server that could not be listed, and a warning when no tool is left (the model then has nothing to call).
-/// A session that is not tools-only is left as it is.
+/// Any other session is left as it is.
 pub fn attach(agent: &mut emptyhand_core::Agent, dir: &std::path::Path) -> Vec<String> {
-    if !session_is_tools_only(dir) {
+    let only = session_is_tools_only(dir);
+    if !only && !session_is_mcp_native(dir) {
         return Vec::new();
     }
     let settings = emptyhand_session::read_settings().unwrap_or_default();
     let (host, mut problems) = McpTools::list(&mcp::servers(&settings), mcp::TIMEOUT_S);
-    if host.is_empty() {
+    if host.is_empty() && only {
         problems.push(
             "tools-only session: no MCP tool is available, so the model has nothing to call (`emptyhand mcp add`)."
                 .into(),

@@ -310,6 +310,11 @@ fn run_check(base: &Obj, check: &Check, root: &Path) -> Verdict {
     let int = |k: &str| agent.meta.get(k).and_then(Value::as_i64).unwrap_or(0);
     let run = Run { work: &work, status: &status, summary: &summary, calls: &calls, results: &results };
     let judged = (check.judge)(&run);
+    // The verdict as the session's outcome, which `trace export` carries into its rows (the format of
+    // emptyhand_session::trajectory::set_outcome).
+    let outcome = json!({"outcome": if judged.is_ok() { "pass" } else { "fail" }, "by": "eval",
+                         "why": judged.as_ref().err().cloned().unwrap_or_default()});
+    let _ = std::fs::write(h.join("outcome.json"), py::dumps(&outcome, true) + "\n");
     Verdict {
         check: check.name,
         passed: judged.is_ok(),
