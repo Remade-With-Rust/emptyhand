@@ -871,6 +871,13 @@ fn cmd_mcp(args: &Args) -> i32 {
         Some(i) => (&rest[..i], &rest[i + 1..]),
         None => (&rest[..], &rest[rest.len()..]),
     };
+    if head.iter().any(|a| a == "--help" || a == "-h") {
+        // The `mcp` lines of the usage, rather than reading the flag as a server's name.
+        for line in USAGE.lines().filter(|l| l.trim_start().starts_with("mcp")) {
+            println!("{}", line.trim_start());
+        }
+        return 0;
+    }
     let valued = ["--env", "--header", "--url", "--timeout"];
     let (mut words, mut env, mut header, mut url, mut timeout) = (Vec::new(), Vec::new(), Vec::new(), None, None);
     let mut i = 0;
@@ -1046,10 +1053,12 @@ fn cmd_mcp(args: &Args) -> i32 {
             Ok(v @ Value::Object(_)) => arguments = v,
             Ok(_) => {
                 eprintln!("The arguments must be a JSON object, e.g. '{{\"path\": \"README.md\"}}'.");
+                eprintln!("{}", tools_hint(&server));
                 return 2;
             }
             Err(e) => {
                 eprintln!("The arguments are not valid JSON ({e}).");
+                eprintln!("{}", tools_hint(&server));
                 return 2;
             }
         }
@@ -1063,21 +1072,25 @@ fn cmd_mcp(args: &Args) -> i32 {
             return Ok(if py::truthy(r.get("isError")) { 1 } else { 0 });
         }
         let tools = client.tools()?;
-        if flag("--json") {
-            println!("{}", mcp::indent1(&Value::Array(tools)));
-        } else if let Some(name) = &tool {
+        if let Some(name) = &tool {
             let Some(found) = tools.iter().find(|t| t.get("name").and_then(Value::as_str) == Some(name.as_str()))
             else {
                 let names: Vec<String> = tools.iter().map(|t| py::str_of(t.get("name"))).collect();
                 eprintln!("{server} has no tool '{name}'; it has: {}.", names.join(", "));
                 return Ok(1);
             };
+            if flag("--json") {
+                println!("{}", mcp::indent1(found));
+                return Ok(0);
+            }
             println!(
                 "{}\n{}\n\nInput schema:\n{}",
                 py::str_of(found.get("name")),
                 py::str_or_empty(found.get("description")).trim(),
                 mcp::indent1(found.get("inputSchema").filter(|v| py::truthy(Some(v))).unwrap_or(&json!({})))
             );
+        } else if flag("--json") {
+            println!("{}", mcp::indent1(&Value::Array(tools)));
         } else {
             for t in &tools {
                 let desc = py::str_or_empty(t.get("description"));
@@ -1094,9 +1107,18 @@ fn cmd_mcp(args: &Args) -> i32 {
         Ok(c) => c,
         Err(e) => {
             eprintln!("{server}: {e}");
+            if action == "call" {
+                eprintln!("{}", tools_hint(&server));
+            }
             1
         }
     }
+}
+
+/// The last line of a failed call: where the tools and their arguments are. A small model follows the last line of an
+/// error far more reliably than a note at the start of its session.
+fn tools_hint(server: &str) -> String {
+    format!("See the tools and their JSON arguments: {} mcp tools {server} [TOOL]", session::own_command())
 }
 
 /// The skills a session started here would be told about, and where they are looked for.

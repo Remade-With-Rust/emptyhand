@@ -1066,7 +1066,10 @@ pub fn mcp_note(names: &[String], command: &str) -> String {
     format!(
         "<mcp_servers>\nMCP servers the person has set up, reached from bash: `{command} tools <server>` lists a \
              server's tools, `{command} tools <server> <tool>` shows one with its input schema, and `{command} call \
-             <server> <tool> '<JSON arguments>'` calls it.\n{}\n</mcp_servers>",
+             <server> <tool> '<JSON arguments>'` calls it. For long arguments, pass the JSON on standard input \
+             instead: `{command} call <server> <tool> - < args.json` (a command line has a length limit). List a \
+             server's tools before calling one: names and arguments are the server's own.\n{}\n\
+             </mcp_servers>",
         names.iter().map(|n| format!("- {n}")).collect::<Vec<_>>().join("\n")
     )
 }

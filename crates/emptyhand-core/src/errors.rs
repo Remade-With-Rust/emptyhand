@@ -104,7 +104,7 @@ pub fn overflow(status: u16, code: Option<&str>, body: &str) -> bool {
         return false;
     }
     status == 413 || code == Some("context_length_exceeded")
-        || re!(r"context[_ ](?:length|window).*(?:exceed|limit)|exceeds.*context (?:window|length)|maximum context|prompt (?:is )?too long|input token count.*exceeds|maximum prompt length|exceeded model token limit|context window exceeds|reduce the length of the messages|exceeds the available context size|exceeded the model's context size", true).is_match(body)
+        || re!(r"context[_ ](?:length|window).*(?:exceed|limit)|exceeds.*context (?:window|length)|maximum context|prompt (?:is )?too long|input token count.*exceeds|maximum prompt length|exceeded model token limit|context window exceeds|reduce the length of the messages|exceeds the available context size|exceeded the model's context size|the context is full|the context holds \d+", true).is_match(body)
 }
 
 pub fn overflow_err(e: &ModelError) -> bool {
@@ -233,5 +233,11 @@ mod tests {
         assert!(overflow(400, None, "Your input exceeds the context window of this model."));
         assert!(!overflow(429, None, "rate limit: context length exceeded"));
         assert!(overflow(413, None, ""));
+        // A local GGUF server's wording: a 400 with no error code.
+        assert!(overflow(
+            400,
+            None,
+            r#"{"error":{"message":"the context is full: the conversation is 6009 tokens and the context holds 4096; drop earlier turns","type":"invalid_request_error"}}"#
+        ));
     }
 }

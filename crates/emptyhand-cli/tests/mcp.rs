@@ -252,6 +252,9 @@ fn tools_are_listed_and_called_over_http_with_json_and_event_stream_answers() {
     assert_eq!((code(&o), out(&o)), (0, "search  Search the docs.\n".into()), "{}", err(&o));
     let o = e.run(&["mcp", "call", "docs", "search", r#"{"q": "sandbox"}"#], &tok, None);
     assert_eq!((code(&o), out(&o)), (0, "found: sandbox\n".into()), "{}", err(&o));
+    // A guessed, non-JSON argument ends with where the tools and their arguments are.
+    let o = e.run(&["mcp", "call", "docs", "deal", "status", "--latest=3"], &tok, None);
+    assert!(code(&o) == 2 && err(&o).trim_end().ends_with("mcp tools docs [TOOL]"), "{}", err(&o));
     assert!(!e.settings().to_string().contains("tok-9"));
     let cancel = emptyhand_api::Cancel::default();
     let mut r = emptyhand_providers::http::get(
@@ -267,6 +270,10 @@ fn tools_are_listed_and_called_over_http_with_json_and_event_stream_answers() {
         (last["method"].as_str(), last["session"].as_str(), last["version"].as_str()),
         (Some("tools/call"), Some("s-1"), Some("2025-03-26"))
     );
+    // One tool as JSON is that tool alone, not the whole list.
+    let o = e.run(&["mcp", "tools", "docs", "search", "--json"], &tok, None);
+    let one: Value = serde_json::from_str(&out(&o)).expect("one tool as JSON");
+    assert_eq!((code(&o), one["name"].as_str()), (0, Some("search")), "{}", out(&o));
     let _ = server.kill();
     let _ = server.wait();
 }
@@ -301,6 +308,9 @@ fn the_model_reaches_a_server_with_a_command() {
     let seen = fake.seen.lock().expect("seen");
     let first = seen.requests[0]["input"][0]["content"][0]["text"].as_str().unwrap_or("").to_string();
     assert!(first.contains("<mcp_servers>") && first.contains("\n- files\n"), "{first}");
+    // Long arguments go on standard input: a command line has an OS length limit (about 32 KB on Windows).
+    assert!(first.contains("call <server> <tool> - < args.json"), "{first}");
+    assert!(first.contains("List a server's tools before calling one"), "{first}");
     // own_command(): `emptyhand` when that name on PATH is this program (cargo puts the build folder on PATH on
     // Windows), else the program's path
     assert!(
@@ -320,4 +330,58 @@ fn the_model_reaches_a_server_with_a_command() {
         .unwrap_or("")
         .to_string();
     assert!(output.starts_with("from the model | roots: -32601 | token: secret-1\n[exit 0"), "{output}");
+}
+
+#[test]
+fn help_is_the_usage_not_a_server_name() {
+    let e = Env::new();
+    for sub in ["tools", "call", "add"] {
+        let o = e.run(&["mcp", sub, "--help"], &[], None);
+        assert!(code(&o) == 0 && out(&o).contains("mcp call NAME TOOL"), "{sub}: {}{}", out(&o), err(&o));
+        assert!(!err(&o).contains("No MCP server"), "{sub}: {}", err(&o));
+    }
+}
+
+#[test]
+fn an_empty_401_passes_on_what_credential_the_server_wants() {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+    let port = listener.local_addr().expect("addr").port();
+    let server = std::thread::spawn(move || {
+        let (mut s, _) = listener.accept().expect("accept");
+        // Read the whole request (head, then the body its Content-Length names) before answering: answering early
+        // and closing with unread bytes resets the connection on Windows.
+        let mut got = Vec::new();
+        let mut buf = [0u8; 8192];
+        loop {
+            let n = s.read(&mut buf).unwrap_or(0);
+            got.extend_from_slice(&buf[..n]);
+            if let Some(end) = got.windows(4).position(|w| w == b"\r\n\r\n") {
+                let head = String::from_utf8_lossy(&got[..end]).to_ascii_lowercase();
+                let len = head
+                    .lines()
+                    .find_map(|l| l.strip_prefix("content-length:"))
+                    .and_then(|v| v.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                if got.len() >= end + 4 + len {
+                    break;
+                }
+            }
+            if n == 0 {
+                break;
+            }
+        }
+        let _ = s.write_all(
+            b"HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Bearer realm=\"example\", error=\"invalid_token\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+        );
+        let _ = s.flush();
+        let _ = s.shutdown(std::net::Shutdown::Write);
+        let _ = s.read(&mut buf);
+    });
+    let e = Env::new();
+    let url = format!("http://127.0.0.1:{port}/mcp");
+    assert_eq!(code(&e.run(&["mcp", "add", "door", "--url", &url], &[], None)), 0);
+    let o = e.run(&["mcp", "tools", "door", "--timeout", "5"], &[], None);
+    assert!(code(&o) == 1 && err(&o).contains("HTTP 401: WWW-Authenticate: Bearer realm=\"example\""), "{}", err(&o));
+    let _ = server.join();
 }

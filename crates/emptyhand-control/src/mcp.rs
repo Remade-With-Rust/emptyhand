@@ -359,7 +359,14 @@ impl Transport for HttpT {
                 .map_err(|e| McpError(format!("could not reach {} ({})", self.url, e.message)))?;
         if resp.status >= 400 {
             let raw = resp.read_all().unwrap_or_default();
-            let detail: String = String::from_utf8_lossy(&raw).chars().take(500).collect::<String>().trim().to_string();
+            let mut detail: String =
+                String::from_utf8_lossy(&raw).chars().take(500).collect::<String>().trim().to_string();
+            if detail.is_empty()
+                && let Some(how) = resp.header("WWW-Authenticate").filter(|h| !h.trim().is_empty())
+            {
+                // An empty 401 still says what credential it wants; pass that on to the model.
+                detail = format!("WWW-Authenticate: {}", how.chars().take(300).collect::<String>().trim());
+            }
             return err(format!(
                 "the server answered HTTP {}{}",
                 resp.status,

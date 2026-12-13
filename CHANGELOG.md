@@ -3,6 +3,28 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## 0.2.1 — 2026-12-12
+
+From the first trials against production MCP servers and a local model server.
+
+### Fixed
+
+- `emptyhand mcp tools NAME TOOL --json` prints that one tool. It printed every tool, so a script taking the first
+  element read the wrong tool's schema.
+- `--help` on any `mcp` subcommand prints the `mcp` usage instead of being read as a server name.
+- A context-full error worded "the context is full ... the context holds N" (HTTP 400, no error code) is recognised
+  as a context overflow, so the session compacts instead of stopping.
+
+### Changed
+
+- An HTTP 401 with an empty body reports the server's `WWW-Authenticate` header, so the model can see what credential
+  is wanted.
+- A failed `mcp call` (arguments that are not a JSON object, or a call the server refuses) ends with the command
+  that lists the server's tools and their arguments.
+- The note a session gets about its MCP servers says to list a server's tools before calling one, and to pass long
+  arguments on standard input (`mcp call <server> <tool> - < args.json`): a command line has a length limit (about
+  32 KB on Windows).
+
 ## 0.2.0 — 2026-12-12
 
 ### Security
