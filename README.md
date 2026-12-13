@@ -57,13 +57,13 @@ results.
 | **Hostile input**: 26,300 malformed model streams, MCP and ACP frames and transcripts | **0 panics** and no allocation over 4 GB; a 512 MB line or body stops at about **64 MB** | [fuzz](docs/evals/2026-12-11-p8-fuzz.md) |
 | **Local models**: a scripted tool-use suite through the real loop | Qwen3-4B passes on llama.cpp, Ollama and mistral.rs | [evals](docs/evals) |
 | **MCP tools with a small local model**: a document-conversion task, qwen3:8b, 3 runs per arm | the reference harness, bash only: **0/3**; Emptyhand `--tools-only`: **3/3**, under a minute each | [comparison](docs/evals/2026-12-13-freehand-vs-emptyhand.md) |
-| **With Mylodon** (`mylodon serve`, Qwen3-4B), its tool-call grammar on | MCP task in bash mode **0/3 → 2/3**; `--tools-only` **3/3** in 12–27 s; the tool-use suite 7/7 | [pairing](docs/evals/2026-12-13-mylodon-pairing.md) |
+| **With Mylodon** (`mylodon serve`, Qwen3-4B), its tool-call grammar on | MCP task: bash mode 1/3, **hybrid (the default with MCP servers) 3/3 in ~10 s**, `--tools-only` 3/3; the tool-use suite 7/7 | [pairing](docs/evals/2026-12-13-mylodon-pairing.md) |
 
-**Not measured yet: task success with frontier models.** We ran ten Terminal-Bench tasks on a local 8B model. Neither
-Emptyhand nor the reference harness solved any of them, and both took the same number of turns. That run shows the
-two loops behave the same way, but it can't show how well either one solves tasks. A paired run with a frontier model
-comes next, and its result will be added here whatever it shows
-([write-up](docs/evals/2026-12-11-p7-terminal-bench-qwen3-8b.md)).
+**Not measured yet: task success with frontier models.** Ten Terminal-Bench tasks on a local 8B model: neither
+Emptyhand nor the reference harness solved any, with the same number of turns
+([write-up](docs/evals/2026-12-11-p7-terminal-bench-qwen3-8b.md)). A first pair on a frontier model also scored 0 on
+both. It showed that a fair frontier run needs a per-session token budget, so that's the next step
+([write-up](docs/evals/2026-12-13-p7-frontier-pair.md)).
 
 **How to read the speed numbers.** They measure the harness alone. On a long task the model's generation time
 dominates, so the end-to-end gain is largest on short tasks, cold starts and many concurrent agents.
@@ -80,7 +80,7 @@ dominates, so the end-to-end gain is largest on short tasks, cold starts and man
   on whole processes, with pinned cores, alternating arms and a null arm. Every comparison names its harness in
   `tools/`.
 
-> **Current release: `0.3.0`.** The command line and the session format are stable within 0.3. The release
+> **Current release: `0.4.0`.** The command line and the session format are stable within 0.4. The release
 > history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Security

@@ -48,3 +48,23 @@ default for sessions with MCP servers set up.
 
 The runs' sessions were exported as 15 training rows (14 pass, 1 fail, via `meta.outcome`) for a LoRA trained on
 Emptyhand's own sessions.
+
+## Trained on its own sessions
+
+Mylodon trained a LoRA (r=16, 2 epochs) on 21 outcome-labelled rows exported by `emptyhand trace export`: the
+passes from these runs and from earlier sessions. The loader left out the one row marked `fail`.
+
+The LoRA was merged and requantised to Q4_K_M. A control model built the same way, without the LoRA, separates the
+training's effect from the requantising. Both use the grammar and Emptyhand 0.4.0.
+
+| | control (no LoRA) | LoRA |
+|---|---:|---:|
+| tool-use suite | 7/7 | 7/7 |
+| MCP task, bash mode | **0/3** | **2/3** |
+| MCP task, hybrid | 3/3, 12–14 s | 3/3, 13–14 s |
+| MCP task, `--tools-only` | 3/3, 7–12 s | 3/3, 11–12 s |
+
+Two of the control's bash failures added both notes but never reported the count. The LoRA appears to have taught the
+model to finish the task in the one mode where MCP calls are free text. The structured modes are already at the
+ceiling. With 3 runs a mode this is a signal, not proof. It does show the loop works end to end: sessions become
+labelled rows, rows become a LoRA, and the LoRA is served back to Emptyhand.
