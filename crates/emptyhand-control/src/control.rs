@@ -711,6 +711,9 @@ impl Controller {
     pub fn open(session_dir: &Path, cwd: &Path) -> Result<Arc<Self>, String> {
         let mut agent = Agent::new(session_dir);
         agent.io.log_to_stderr = false;
+        for line in crate::mcp_tools::attach(&mut agent, session_dir) {
+            agent.log(&line);
+        }
         agent.io.steerable = true; // someone types here: a message can steer a running response
         session::hooks::attach(&mut agent, session_dir, cwd);
         let resumed = agent.start()?;
@@ -1215,7 +1218,7 @@ impl Controller {
         let refresh = lock(&self.mcp_refresh).take();
         if fresh {
             let trusted = agent.cfg.get("project_instructions").is_none_or(|v| *v != json!(false));
-            let names = lock(&self.mcp_names).clone();
+            let names = if agent.tools_only() { Some(Vec::new()) } else { lock(&self.mcp_names).clone() };
             text_sent = session::context_block_with(&self.cwd, trusted, names.as_deref()) + &text_sent;
         } else if let Some(r) = refresh {
             text_sent = format!("{r}\n\n{text_sent}");

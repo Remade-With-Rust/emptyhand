@@ -17,4 +17,4 @@ pub mod record;
 pub mod shellenv;
 pub mod text;
 
-pub use agent::{Agent, CallErr, Cancelled, VERSION, write_json};
+pub use agent::{Agent, CallErr, Cancelled, ToolHost, VERSION, write_json};

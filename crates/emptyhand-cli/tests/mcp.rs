@@ -385,3 +385,52 @@ fn an_empty_401_passes_on_what_credential_the_server_wants() {
     assert!(code(&o) == 1 && err(&o).contains("HTTP 401: WWW-Authenticate: Bearer realm=\"example\""), "{}", err(&o));
     let _ = server.join();
 }
+
+#[test]
+fn a_tools_only_session_offers_the_servers_tools_and_no_shell() {
+    let Some(py) = python() else { return };
+    let e = Env::new();
+    add_stdio(&e, &py);
+    let work = e.root.join("work");
+    std::fs::create_dir_all(&work).expect("work");
+    let fake = emptyhand_testkit::Fake::start(
+        "openai-responses",
+        vec![
+            // The model calls the server's tool directly, then tries bash, which this session does not have.
+            json!([{"call": {"name": "files__echo", "args": {"text": "direct"}}}]),
+            json!([{"call": {"name": "bash", "args": {"command": "echo hi", "description": "try a shell"}}}]),
+            json!([{"say": "Done."}]),
+        ],
+        vec![],
+    );
+    let mut c = Command::new(env!("CARGO_BIN_EXE_emptyhand"));
+    c.args(["--api-base", &fake.url, "--model", "fake", "--tools-only", "-p", "use the echo tool"])
+        .current_dir(&work)
+        .env("EMPTYHAND_HOME", &e.home)
+        .env("MY_SECRET", "secret-1")
+        .env("OPENAI_API_KEY", "sk-test")
+        .env_remove("EMPTYHAND_SESSION");
+    let o = c.output().expect("run");
+    assert_eq!(code(&o), 0, "{}", err(&o));
+    let seen = fake.seen.lock().expect("seen");
+    // The server's tools are the model's tools, with their schemas; bash is not offered.
+    let tools = seen.requests[0]["tools"].as_array().expect("tools");
+    let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
+    assert!(names.contains(&"files__echo") && !names.contains(&"bash"), "{names:?}");
+    let echo = tools.iter().find(|t| t["name"] == "files__echo").expect("echo");
+    assert!(echo["parameters"]["properties"].get("text").is_some(), "{echo}");
+    // No note about reaching servers from bash, and a prompt that names no shell.
+    let first = seen.requests[0]["input"][0]["content"][0]["text"].as_str().unwrap_or("").to_string();
+    assert!(!first.contains("<mcp_servers>"), "{first}");
+    let system = seen.requests[0]["instructions"].as_str().unwrap_or("");
+    assert!(system.contains("There is no shell") && !system.contains("Tool: bash."), "{system}");
+    let outputs: Vec<String> = seen
+        .requests
+        .iter()
+        .flat_map(|r| r["input"].as_array().cloned().unwrap_or_default())
+        .filter(|i| i["type"] == "function_call_output")
+        .filter_map(|i| i["output"].as_str().map(str::to_string))
+        .collect();
+    assert!(outputs.iter().any(|o| o.starts_with("direct | roots: -32601 | token: secret-1")), "{outputs:?}");
+    assert!(outputs.iter().any(|o| o.contains("unknown tool bash: this session has no shell")), "{outputs:?}");
+}

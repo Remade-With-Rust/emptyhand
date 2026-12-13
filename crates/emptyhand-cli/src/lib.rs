@@ -31,6 +31,7 @@ Options:
   --effort LEVEL         reasoning effort (none, low, medium, high, xhigh, max)
   --provider NAME        openai-responses (default) or openai-chat (any OpenAI-compatible server)
   --api-base URL         API base, e.g. http://127.0.0.1:8080/v1 for llama-server
+  --tools-only           no shell: the model's only tools are the MCP servers' tools, called directly
   --api-key-env NAME     environment variable holding the API key
   --version
 
@@ -124,6 +125,9 @@ fn parse(argv: Vec<String>) -> Result<Args, String> {
             }
             "-p" | "--print" => a.task = Some(take(&mut it)?),
             "--json" => a.json = true,
+            "--tools-only" => {
+                a.overrides.insert("tools_only".into(), json!(true));
+            }
             "-c" | "--continue" => a.cont = true,
             "--fork" | "--fork-session" => a.fork = true,
             "--resume" => {
@@ -1512,7 +1516,10 @@ fn run_print(task: &str, cwd: &Path, args: &Args) -> i32 {
                 // Nobody is asked here, so without this line the project's instructions would just quietly be missing.
                 eprintln!("{}", session::UNTRUSTED_HEADLESS);
             }
-            let task_md = format!("{}{}\n", session::context_block(cwd, trusted), task.trim());
+            // A tools-only session gets its tools as tools, so its first message names no servers to reach from bash.
+            let no_servers: &[String] = &[];
+            let names = session::tools_only(&overrides).then_some(no_servers);
+            let task_md = format!("{}{}\n", session::context_block_with(cwd, trusted, names), task.trim());
             let d = match session::create_with(cwd, false, &overrides, Some(trusted), true, &[("task.md", &task_md)]) {
                 Ok(d) => d,
                 Err(e) => {
@@ -1543,6 +1550,9 @@ fn run_print(task: &str, cwd: &Path, args: &Args) -> i32 {
 fn run_headless(d: &Path, as_json: bool, message: Option<&str>, overrides: &Obj) -> i32 {
     let mut agent = Agent::new(d);
     agent.io.log_to_stderr = false;
+    for line in emptyhand_control::mcp_tools::attach(&mut agent, d) {
+        eprintln!("{line}");
+    }
     let workdir = agent
         .cfg
         .get("workdir")

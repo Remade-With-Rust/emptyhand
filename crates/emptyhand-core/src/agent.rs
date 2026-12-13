@@ -278,6 +278,16 @@ pub struct Agent {
     pub meta_tap: Option<MetaTap>,
     /// Set by an interface that takes a checkpoint of the files while the model is first called: commands wait for it.
     pub tools_gate: Option<Arc<Gate>>,
+    /// Tools offered beside bash (or instead of it, in a `tools_only` session): MCP servers' tools as the model's own.
+    pub tool_host: Option<Box<dyn ToolHost>>,
+}
+
+/// Tools the model calls by name, served from outside the core (the MCP servers a session was set up with).
+pub trait ToolHost: Send {
+    /// The tools, as `{"type": "function", "name", "description", "parameters"}` like the bash spec.
+    fn specs(&self) -> Vec<Value>;
+    /// Run the tool `name` with `args`: its result as text, or None when this host has no such tool.
+    fn call(&mut self, name: &str, args: &Value) -> Option<String>;
 }
 
 /// Opened once, from any thread; waited on with a timeout (a command waits for the files' checkpoint).
@@ -418,10 +428,19 @@ impl Agent {
             inbox: Arc::new(Mutex::new(Vec::new())),
             meta_tap: None,
             tools_gate: None,
+            tool_host: None,
         }
     }
 
+    /// A tools-only session: no bash, only the tool host's tools (config `tools_only`).
+    pub fn tools_only(&self) -> bool {
+        truthy(self.cfg.get("tools_only"))
+    }
+
     pub fn tools(&self) -> Vec<Value> {
+        if self.tools_only() {
+            return self.tool_host.as_ref().map(|h| h.specs()).unwrap_or_default();
+        }
         text::tool_specs(&self.user)
     }
 
@@ -1935,12 +1954,18 @@ impl Agent {
                 };
                 self.add_int("tool_calls", 1);
                 self.journal("tool_call", json!({"tool": name, "args": py::dumps(&args, false)}));
-                let output = (name_s == "bash" && result.is_none()).then(|| shown(&self.out_path(k)));
+                let only = self.tools_only();
+                let output = (name_s == "bash" && !only && result.is_none()).then(|| shown(&self.out_path(k)));
                 self.observe("tool_start", json!({"name": name, "args": args, "output": output}));
                 if result.is_none() {
-                    result = Some(if name_s == "bash" {
+                    result = Some(if name_s == "bash" && !only {
                         let a = args.as_object().cloned().unwrap_or_default();
                         self.tool_bash(&a, k)?
+                    } else if let Some(r) = self.tool_host.as_mut().and_then(|h| h.call(&name_s, &args)) {
+                        r
+                    } else if only {
+                        let names: Vec<String> = self.tools().iter().map(|t| py::str_of(t.get("name"))).collect();
+                        format!("unknown tool {name_s}: this session has no shell; its tools are {}", names.join(", "))
                     } else {
                         format!("unknown tool {name_s}")
                     });

@@ -5,5 +5,6 @@ pub mod acp;
 pub mod acp_mcp;
 pub mod control;
 pub mod mcp;
+pub mod mcp_tools;
 pub mod uitext;
 pub mod usercommands;

@@ -43,6 +43,7 @@ pub const USER_SETTINGS: &[&str] = &[
     "max_output_tokens",
     "model_options",
     "service_tier",
+    "tools_only",
 ];
 pub const PROVIDER_SETTINGS: &[&str] = &[
     "model",
@@ -267,12 +268,14 @@ pub fn create_with(
     let new = sessions_dir().join(format!(".{sid}.new"));
     std::fs::create_dir_all(&new).map_err(|e| format!("cannot create {}: {e}", new.display()))?;
     let made = (|| -> Result<(), String> {
-        let mut prompt = text::PROMPT.to_string();
+        let mut config = new_config(cwd, interactive, overrides)?;
+        // A tools-only session has no shell: its prompt says so, and names no bash and no transcript to edit.
+        let base = if py::truthy(config.get("tools_only")) { text::TOOLS_ONLY_PROMPT } else { text::PROMPT };
+        let mut prompt = base.to_string();
         if interactive {
             prompt.push_str(text::INTERACTIVE_NOTE);
         }
         std::fs::write(new.join("prompt.md"), prompt).map_err(|e| e.to_string())?;
-        let mut config = new_config(cwd, interactive, overrides)?;
         config.insert("project_instructions".into(), json!(trusted));
         write_json(&new.join("config.json"), &Value::Object(config)).map_err(|e| e.to_string())?;
         for (name, text) in files {
@@ -1058,6 +1061,14 @@ pub fn mcp_names() -> Vec<String> {
             .map(|(k, _)| k.clone())
             .collect(),
         _ => Vec::new(),
+    }
+}
+
+/// Whether new sessions here would be tools-only: the `--tools-only` override, else the settings' `tools_only`.
+pub fn tools_only(overrides: &Obj) -> bool {
+    match overrides.get("tools_only") {
+        Some(v) => py::truthy(Some(v)),
+        None => py::truthy(load_settings().get("tools_only")),
     }
 }
 

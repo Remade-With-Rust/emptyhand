@@ -414,7 +414,9 @@ impl Core {
         let mut text = text.to_string();
         if self.fresh.swap(false, Ordering::SeqCst) {
             let trusted = agent.cfg.get("project_instructions") != Some(&json!(false));
-            text = emptyhand_session::context_block(&self.cwd, trusted) + &text;
+            let no_servers: &[String] = &[];
+            let names = agent.tools_only().then_some(no_servers);
+            text = emptyhand_session::context_block_with(&self.cwd, trusted, names) + &text;
         }
         let t0 = Instant::now();
         crate::trace("submit");

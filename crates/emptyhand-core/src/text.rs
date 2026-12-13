@@ -8,6 +8,9 @@ use emptyhand_api::{Obj, Value};
 
 pub const PROMPT: &str = include_str!("../text/prompt.md");
 pub const TOOL_SPECS: &str = include_str!("../text/tool_specs.json");
+/// The system prompt of a tools-only session (`tools_only`): no bash, the MCP servers' tools as the model's own.
+/// Emptyhand's own text, not one of the frozen upstream files.
+pub const TOOLS_ONLY_PROMPT: &str = include_str!("../text/tools_only_prompt.md");
 pub const PROGRESS_PROMPT: &str = include_str!("../text/progress_prompt.txt");
 pub const PROGRESS_REMINDER: &str = include_str!("../text/progress_reminder.txt");
 pub const COMPACTION_PREFIX: &str = include_str!("../text/compaction_prefix.txt");
