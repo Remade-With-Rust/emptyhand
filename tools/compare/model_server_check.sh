@@ -4,7 +4,9 @@
 #   1. what Emptyhand sees: the server's kind and its context window (`emptyhand models`)
 #   2. the tool-use suite (`emptyhand eval`)
 #   3. an MCP task, 3 runs each in bash mode, --mcp-native (hybrid) and --tools-only: add two notes, report the count
-# Usage: tools/compare/model_server_check.sh API_BASE MODEL      Env: EMPTYHAND (default emptyhand), RUNS (3)
+# Usage: tools/compare/model_server_check.sh API_BASE MODEL
+# Env: EMPTYHAND (default emptyhand), RUNS (3), MODES (bash mcp-native tools-only), ROWS (append outcome-labelled
+# training rows of the MCP-task sessions to this file)
 set -u
 API_BASE=$1; MODEL=$2; EMPTYHAND=${EMPTYHAND:-emptyhand}; RUNS=${RUNS:-3}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,6 +29,14 @@ for mode in ${MODES:-bash mcp-native tools-only}; do
         -p "$PROMPT" > "$R/reply.txt" 2> "$R/activity.txt"); code=$?
     adds=$(grep -c '"add_note"' "$R/calls.jsonl" 2>/dev/null || true)
     v=FAIL; [ "${adds:-0}" -ge 2 ] && grep -qw 2 "$R/reply.txt" && v=PASS
+    # ROWS=FILE: mark the session with its verdict and append its training rows (meta.outcome says pass or fail)
+    if [ -n "${ROWS:-}" ]; then
+      sid=$(ls "$R/home/sessions" 2>/dev/null | head -1)
+      if [ -n "$sid" ]; then
+        "$EMPTYHAND" sessions mark "$sid" "$(echo $v | tr A-Z a-z)" --why "notes task, $mode mode" >/dev/null
+        "$EMPTYHAND" trace export "$sid" -o "$R/rows.jsonl" >/dev/null 2>&1 && cat "$R/rows.jsonl" >> "$ROWS"
+      fi
+    fi
     echo -e "$mode\t$i\t$v\t$(( $(date +%s) - t0 ))s\texit $code\tadd_note calls ${adds:-0}"
   done
 done

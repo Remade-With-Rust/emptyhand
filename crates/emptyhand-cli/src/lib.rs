@@ -32,7 +32,8 @@ Options:
   --provider NAME        openai-responses (default) or openai-chat (any OpenAI-compatible server)
   --api-base URL         API base, e.g. http://127.0.0.1:8080/v1 for llama-server
   --tools-only           no shell: the model's only tools are the MCP servers' tools, called directly
-  --mcp-native           bash, and beside it the MCP servers' tools as the model's own (each call held to its schema)
+  --mcp-native           bash, and beside it the MCP servers' tools as the model's own (the default with MCP servers)
+  --no-mcp-native        MCP servers reached from bash only (`emptyhand mcp call`), as before 0.4
   --api-key-env NAME     environment variable holding the API key
   --version
 
@@ -132,6 +133,9 @@ fn parse(argv: Vec<String>) -> Result<Args, String> {
             }
             "--mcp-native" => {
                 a.overrides.insert("mcp_native".into(), json!(true));
+            }
+            "--no-mcp-native" => {
+                a.overrides.insert("mcp_native".into(), json!(false));
             }
             "-c" | "--continue" => a.cont = true,
             "--fork" | "--fork-session" => a.fork = true,

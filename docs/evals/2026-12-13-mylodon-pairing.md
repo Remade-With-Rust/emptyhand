@@ -31,3 +31,20 @@ task in bash mode from 0/3 to 2/3. Tools-only mode passes 3/3 throughout, and th
 
 **The training loop.** Seven rows exported with `emptyhand trace export` from the grammar-off sessions load through
 Mylodon's training loader. All 9 tool calls and their results are kept and trained.
+
+## Hybrid mode (Emptyhand 0.4.0)
+
+The same server, grammar on, with Emptyhand 0.4.0 at 72f3920. `--mcp-native` offers each MCP tool as the model's own
+function tool next to `bash`.
+
+| MCP task, 3 runs | result | per run |
+|---|---:|---:|
+| bash mode | 1/3 | 31–300 s (one timeout) |
+| **hybrid** (`--mcp-native`) | **3/3** | **9–10 s** |
+| `--tools-only` | 3/3 | 8–9 s |
+
+The tool-use suite passed 7/7. Hybrid matches tools-only, and the model keeps the shell, so 0.4.0 makes hybrid the
+default for sessions with MCP servers set up.
+
+The runs' sessions were exported as 15 training rows (14 pass, 1 fail, via `meta.outcome`) for a LoRA trained on
+Emptyhand's own sessions.

@@ -7,10 +7,12 @@ format or a crate's API; a patch release (0.x.y) does not.
 
 ### Added
 
-- **Hybrid sessions** (`--mcp-native`, or `"mcp_native": true` in the settings). Bash, and beside it every MCP
+- **Hybrid sessions, the default once MCP servers are set up** (`--no-mcp-native`, or `"mcp_native": false` in
+  the settings, keeps MCP behind bash). Bash, and beside it every MCP
   server's tool as the model's own function tool (`<server>__<tool>`, with the server's schema). Each MCP call is a
   structured call, which a server with constrained tool calls (Mylodon) holds to the tool's schema. Bash stays
-  available for everything else.
+  available for everything else. On a 4B model through Mylodon, an MCP task went from 1/3 (bash) to 3/3 in about
+  10 s ([docs/evals/2026-12-13-mylodon-pairing.md](docs/evals/2026-12-13-mylodon-pairing.md)).
 - **Outcome labels for training.** `trace export` rows carry `meta.outcome` (`pass`, `fail` or `unknown`), so a
   trainer can leave out failed sessions. `emptyhand eval` records each check's verdict as its session's outcome, and
   `emptyhand sessions mark ID pass|fail [--why TEXT]` records a person's.

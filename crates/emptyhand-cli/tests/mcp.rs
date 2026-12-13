@@ -301,7 +301,8 @@ fn the_model_reaches_a_server_with_a_command() {
         vec![],
     );
     let mut c = Command::new(env!("CARGO_BIN_EXE_emptyhand"));
-    c.args(["--api-base", &fake.url, "--model", "fake", "-p", "use the echo tool"])
+    // MCP behind bash only: the opt-out from the hybrid default
+    c.args(["--api-base", &fake.url, "--model", "fake", "--no-mcp-native", "-p", "use the echo tool"])
         .current_dir(&work)
         .env("EMPTYHAND_HOME", &e.home)
         .env("MY_SECRET", "secret-1")
@@ -444,7 +445,7 @@ fn a_tools_only_session_offers_the_servers_tools_and_no_shell() {
 }
 
 #[test]
-fn a_hybrid_session_offers_bash_and_the_servers_tools_as_its_own() {
+fn by_default_a_session_with_mcp_servers_offers_bash_and_their_tools_as_its_own() {
     let Some(py) = python() else { return };
     let e = Env::new();
     add_stdio(&e, &py);
@@ -461,7 +462,8 @@ fn a_hybrid_session_offers_bash_and_the_servers_tools_as_its_own() {
         vec![],
     );
     let mut c = Command::new(env!("CARGO_BIN_EXE_emptyhand"));
-    c.args(["--api-base", &fake.url, "--model", "fake", "--mcp-native", "-p", "use the echo tool"])
+    // no flag: hybrid is the default once an MCP server is set up
+    c.args(["--api-base", &fake.url, "--model", "fake", "-p", "use the echo tool"])
         .current_dir(&work)
         .env("EMPTYHAND_HOME", &e.home)
         .env("MY_SECRET", "secret-1")

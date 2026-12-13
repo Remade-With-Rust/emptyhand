@@ -230,6 +230,12 @@ pub fn new_config(cwd: &Path, interactive: bool, overrides: &Obj) -> Result<Obj,
     for (k, v) in overrides {
         config.insert(k.clone(), v.clone());
     }
+    // Hybrid by default once MCP servers are set up: each MCP call is a structured call against its tool's schema
+    // (3/3 against bash mode's 1/3 on a 4B model, docs/evals/2026-12-13-mylodon-pairing.md); `--no-mcp-native` or
+    // the setting `"mcp_native": false` keeps MCP behind bash.
+    if !config.contains_key("mcp_native") && has_mcp_servers(&settings) {
+        config.insert("mcp_native".into(), json!(true));
+    }
     if !config.contains_key("context_window") {
         let m = py::str_or_empty(config.get("model"));
         config.insert(
@@ -1073,12 +1079,24 @@ pub fn tools_only(overrides: &Obj) -> bool {
     }
 }
 
-/// Whether new sessions here offer MCP tools natively beside bash: `--mcp-native`, else the settings' `mcp_native`.
+/// Whether new sessions here offer MCP tools natively beside bash: `--mcp-native` / `--no-mcp-native`, else the
+/// settings' `mcp_native`, else yes when MCP servers are set up (the default, `new_config`).
 pub fn mcp_native(overrides: &Obj) -> bool {
-    match overrides.get("mcp_native") {
-        Some(v) => py::truthy(Some(v)),
-        None => py::truthy(load_settings().get("mcp_native")),
+    if let Some(v) = overrides.get("mcp_native") {
+        return py::truthy(Some(v));
     }
+    let settings = load_settings();
+    match settings.get("mcp_native") {
+        Some(v) => py::truthy(Some(v)),
+        None => has_mcp_servers(&settings),
+    }
+}
+
+/// Whether the settings set up any MCP server (one with a command or a URL).
+fn has_mcp_servers(settings: &Obj) -> bool {
+    settings.get("mcp_servers").and_then(Value::as_object).is_some_and(|m| {
+        m.values().any(|v| v.is_object() && (py::truthy(v.get("command")) || py::truthy(v.get("url"))))
+    })
 }
 
 /// What a session's first message says about the MCP servers: their names, and how bash reaches them.
