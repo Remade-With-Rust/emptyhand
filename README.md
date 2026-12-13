@@ -56,6 +56,8 @@ results.
 | **Conformance**: 98 recorded reference sessions, covering retries, stream cuts, context overflow, compaction, refusals, bad tool arguments and timeouts | **98 of 98** replay on every `cargo test`: the same requests, in the same key order, and the same statuses, transcripts and files | [spec](spec/README.md) |
 | **Hostile input**: 26,300 malformed model streams, MCP and ACP frames and transcripts | **0 panics** and no allocation over 4 GB; a 512 MB line or body stops at about **64 MB** | [fuzz](docs/evals/2026-12-11-p8-fuzz.md) |
 | **Local models**: a scripted tool-use suite through the real loop | Qwen3-4B passes on llama.cpp, Ollama and mistral.rs | [evals](docs/evals) |
+| **MCP tools with a small local model**: a document-conversion task, qwen3:8b, 3 runs per arm | the reference harness, bash only: **0/3**; Emptyhand `--tools-only`: **3/3**, under a minute each | [comparison](docs/evals/2026-12-13-freehand-vs-emptyhand.md) |
+| **With Mylodon** (`mylodon serve`, Qwen3-4B), its tool-call grammar on | MCP task in bash mode **0/3 → 2/3**; `--tools-only` **3/3** in 12–27 s; the tool-use suite 7/7 | [pairing](docs/evals/2026-12-13-mylodon-pairing.md) |
 
 **Not measured yet: task success with frontier models.** We ran ten Terminal-Bench tasks on a local 8B model. Neither
 Emptyhand nor the reference harness solved any of them, and both took the same number of turns. That run shows the
@@ -78,7 +80,7 @@ dominates, so the end-to-end gain is largest on short tasks, cold starts and man
   on whole processes, with pinned cores, alternating arms and a null arm. Every comparison names its harness in
   `tools/`.
 
-> **Current release: `0.2.1`.** The command line and the session format are stable within 0.2. The release
+> **Current release: `0.3.0`.** The command line and the session format are stable within 0.3. The release
 > history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Security

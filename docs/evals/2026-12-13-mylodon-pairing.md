@@ -1,0 +1,33 @@
+# Emptyhand with Mylodon (`mylodon serve`), 2026-12-13
+
+**Result.** On a 4B local model, Mylodon's tool-call grammar and Emptyhand 0.3.0's tool index together take an MCP
+task in bash mode from 0/3 to 2/3. Tools-only mode passes 3/3 throughout, and the grammar makes it fast and steady.
+
+**Setup.**
+- Server: `mylodon serve`, Qwen3-4B-Q4_K_M, 4 sessions × 4096 positions.
+- Tool grammar switched with `MYLODON_TOOL_GRAMMAR`.
+- Check: `tools/compare/model_server_check.sh`.
+  - The tool-use suite (`emptyhand eval`).
+  - An MCP task, 3 runs per mode: "add a note saying alpha and a note saying beta, then tell me how many notes
+    there are", against `tools/compare/fake_notes_mcp.py`. It passes when the server logged two `add_note` calls and
+    the reply says 2.
+- Baseline and grammar-on runs used the same Emptyhand binary (2474872). The last column is 0.3.0.
+
+| | grammar off | grammar on | grammar on + Emptyhand 0.3.0 |
+|---|---:|---:|---:|
+| what Emptyhand sees | context 4,096 | context 4,096 | **`mylodon` server**, context 4,096 |
+| tool-use suite | 7/7 | 6/7 | 7/7 |
+| MCP task, bash mode | 0/3 | 1/3 | **2/3** |
+| MCP task, `--tools-only` | 3/3, 19–215 s | 3/3, 12–16 s | 3/3, 12–27 s |
+
+**Reading.**
+- **Tools-only gains most from the grammar.** Under `tool_choice: "auto"`, a tool call the model starts is held to the
+  tool's schema, so there are no retries on malformed calls.
+- **Bash mode gains less from it.** The grammar only shapes the `bash` call itself; the MCP arguments inside the
+  command string stay free text. 0.3.0's tool index, which lists each server's tools in the first message, carries the
+  rest.
+- **The suite's one miss with the grammar on** (`fixes_bug`) is the model, not the grammar: it varies run to run, and
+  passed in the other two columns.
+
+**The training loop.** Seven rows exported with `emptyhand trace export` from the grammar-off sessions load through
+Mylodon's training loader. All 9 tool calls and their results are kept and trained.

@@ -539,14 +539,14 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "emptyhand-alloc"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "rusty_alloc-api",
 ]
 
 [[package]]
 name = "emptyhand-api"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "rusty_expressions",
  "serde_json",
@@ -554,7 +554,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-cli"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "ctrlc",
@@ -577,7 +577,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-control"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -593,7 +593,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-eval"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "emptyhand-api",
  "emptyhand-core",
@@ -619,7 +619,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-fuzz"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "emptyhand-api",
  "emptyhand-control",
@@ -632,7 +632,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-providers"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -647,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-runtime"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ctrlc",
  "emptyhand-alloc",
@@ -657,7 +657,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-server"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-session"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-store"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "emptyhand-api",
  "emptyhand-core",
@@ -708,7 +708,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-testkit"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "emptyhand-api",
@@ -720,7 +720,7 @@ dependencies = [
 
 [[package]]
 name = "emptyhand-tui"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "base64",
  "crossterm",

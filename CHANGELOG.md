@@ -3,7 +3,7 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
-## Unreleased
+## 0.3.0 — 2026-12-13
 
 ### Added
 
@@ -14,7 +14,8 @@ format or a crate's API; a patch release (0.x.y) does not.
   ([docs/evals/2026-12-13-freehand-vs-emptyhand.md](docs/evals/2026-12-13-freehand-vs-emptyhand.md)).
 
 - **Mylodon pairing.** `mylodon serve` is recognised by its models list (`emptyhand models` says `mylodon`), and its
-  context window is read from it.
+  context window is read from it. With Mylodon's tool-call grammar, a 4B model's MCP task goes from 0/3 to 2/3 in
+  bash mode and stays 3/3 in tools-only ([docs/evals/2026-12-13-mylodon-pairing.md](docs/evals/2026-12-13-mylodon-pairing.md)).
 - **A tool index in bash mode.** A session's first message lists each MCP server's tools, one line each (name,
   arguments, first line of the description), so the model doesn't spend a turn on `mcp tools` before its first
   call. Full schemas stay behind `mcp tools`.
