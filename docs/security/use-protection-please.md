@@ -134,7 +134,7 @@ Evidence; excluded from the totals).
 | H-38 | Releases signed, attested, and changelogged for security | Incomplete | CHANGELOG.md calls out each security fix; v0.2.0 is an annotated tag with SBOMs attached. Not signed, and no provenance attestation | |
 | H-39 | ★ `SECURITY.md` with a coordinated disclosure process | Completed | `SECURITY.md`: private GitHub advisories; acknowledgement 3 business days, assessment 10, High/Critical fix 30 days; disclosure at fix or 90 days; supported versions | |
 | H-40 | Advisory monitoring and scheduled re-audit | Completed | CI runs deny and audit every Monday (cron) against the RustSec feed; Dependabot weekly; full re-audit 2027-03-10 (header) | |
-| H-41 | ★ Residual risks listed and accepted; waivers time-bounded | Incomplete | Register drafted below; no owner acceptance or review dates yet | |
+| H-41 | ★ Residual risks listed and accepted; waivers time-bounded | Completed | R-001..R-004 accepted by the owner (Tim Almond) on 2026-12-13, review 2027-03-10; no waivers in force | |
 
 ### Phase 12 — Compliance controls
 
@@ -183,10 +183,10 @@ Every open risk carries an owner, an acceptance, and a review date (H-41).
 
 | ID | Risk | Likelihood | Impact | Mitigation status | Accepted by | Review date |
 |---|---|---|---|---|---|---|
-| R-001 | No sandbox, no approval prompt: a prompt-injected model runs any command as the user (upstream parity, plan §5.7; also ACP never asks, P-02) | Medium | High | By design; must be stated in README/SECURITY.md | | |
-| R-002 | Anyone who can read `$EMPTYHAND_HOME` can decrypt saved keys (`store.key` beside `keys.redb`) and read transcripts/traces | Low | High | Open (P-03, P-04) | | |
-| R-003 | Server token = shell; it lives in `web.json`, browser localStorage, and briefly in the argv of the browser launcher | Low | High | Mitigated: the state file is 0600 from creation and the home 0700 on Unix, a new token per start, the browser opened with a one-use login instead of the token (F-10), a server trusted only after it proves it holds the token (F-11). Not on Windows: no ACL on `web.json` | | |
-| R-004 | Children (MCP servers, hooks, bash tool, terminals) inherit API keys from the environment | Medium | Medium | Open (P-01) | | |
+| R-001 | No sandbox, no approval prompt: a prompt-injected model runs any command as the user (upstream parity, plan §5.7; also ACP never asks, P-02) | Medium | High | By design; must be stated in README/SECURITY.md | Tim Almond (owner), 2026-12-13 | 2027-03-10 |
+| R-002 | Anyone who can read `$EMPTYHAND_HOME` can decrypt saved keys (`store.key` beside `keys.redb`) and read transcripts/traces | Low | High | Open (P-03, P-04) | Tim Almond (owner), 2026-12-13 | 2027-03-10 |
+| R-003 | Server token = shell; it lives in `web.json`, browser localStorage, and briefly in the argv of the browser launcher | Low | High | Mitigated: the state file is 0600 from creation and the home 0700 on Unix, a new token per start, the browser opened with a one-use login instead of the token (F-10), a server trusted only after it proves it holds the token (F-11). Not on Windows: no ACL on `web.json` | Tim Almond (owner), 2026-12-13 | 2027-03-10 |
+| R-004 | Children (MCP servers, hooks, bash tool, terminals) inherit API keys from the environment | Medium | Medium | Open (P-01) | Tim Almond (owner), 2026-12-13 | 2027-03-10 |
 
 ---
 
