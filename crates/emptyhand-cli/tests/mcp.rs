@@ -274,6 +274,10 @@ fn tools_are_listed_and_called_over_http_with_json_and_event_stream_answers() {
     let o = e.run(&["mcp", "tools", "docs", "search", "--json"], &tok, None);
     let one: Value = serde_json::from_str(&out(&o)).expect("one tool as JSON");
     assert_eq!((code(&o), one["name"].as_str()), (0, Some("search")), "{}", out(&o));
+    // A tool name that does not exist: the nearest real ones, then the hint.
+    let o = e.run(&["mcp", "call", "docs", "serch", "{}"], &tok, None);
+    assert!(code(&o) == 1 && err(&o).contains("Nearest: search"), "{}", err(&o));
+    assert!(err(&o).trim_end().ends_with("mcp tools docs [TOOL]"), "{}", err(&o));
     let _ = server.kill();
     let _ = server.wait();
 }
@@ -307,7 +311,11 @@ fn the_model_reaches_a_server_with_a_command() {
     assert_eq!(code(&o), 0, "{}", err(&o));
     let seen = fake.seen.lock().expect("seen");
     let first = seen.requests[0]["input"][0]["content"][0]["text"].as_str().unwrap_or("").to_string();
-    assert!(first.contains("<mcp_servers>") && first.contains("\n- files\n"), "{first}");
+    // Each server's tools, one line each, so the model need not spend a turn listing them.
+    assert!(
+        first.contains("<mcp_servers>") && first.contains("\n- files:\n  - echo(text: string) Say it back."),
+        "{first}"
+    );
     // Long arguments go on standard input: a command line has an OS length limit (about 32 KB on Windows).
     assert!(first.contains("call <server> <tool> - < args.json"), "{first}");
     assert!(first.contains("List a server's tools before calling one"), "{first}");

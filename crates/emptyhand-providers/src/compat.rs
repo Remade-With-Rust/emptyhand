@@ -87,8 +87,11 @@ pub fn probe_for(api_base: &str, key: Option<&str>, timeout: Duration, only: Opt
         if id.is_empty() {
             continue;
         }
-        if m.get("owned_by").and_then(Value::as_str) == Some("vllm") {
-            server.kind = "vllm".into();
+        match m.get("owned_by").and_then(Value::as_str) {
+            Some("vllm") => server.kind = "vllm".into(),
+            // `mylodon serve`: a GGUF on the GPU, with grammar-constrained tool calls and JSON output.
+            Some("mylodon") => server.kind = "mylodon".into(),
+            _ => {}
         }
         server.models.push(ServedModel { context_window: entry_window(m), id });
     }
@@ -181,6 +184,41 @@ mod tests {
             }
         });
         (format!("http://127.0.0.1:{port}/v1"), shown)
+    }
+
+    #[test]
+    fn mylodon_is_recognised_by_its_models_list() {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::thread::spawn(move || {
+            for s in listener.incoming().flatten() {
+                let mut r = BufReader::new(s.try_clone().expect("clone"));
+                let mut first = String::new();
+                let _ = r.read_line(&mut first);
+                loop {
+                    let mut h = String::new();
+                    if r.read_line(&mut h).is_err() || h.trim().is_empty() {
+                        break;
+                    }
+                }
+                let (code, text) = if first.contains(" /v1/models ") {
+                    (
+                        200,
+                        r#"{"object":"list","data":[{"id":"qwen3-4b","object":"model","owned_by":"mylodon","context_length":4096}]}"#,
+                    )
+                } else {
+                    (404, "{}")
+                };
+                let mut s = s;
+                let _ =
+                    write!(s, "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len());
+            }
+        });
+        let s = probe(&format!("http://127.0.0.1:{port}/v1"), None, Duration::from_secs(5)).expect("probe");
+        assert_eq!(s.kind, "mylodon");
+        // the window, once `mylodon serve` reports it (a `context_length` per model)
+        assert_eq!(s.models[0].context_window, Some(4096));
     }
 
     #[test]

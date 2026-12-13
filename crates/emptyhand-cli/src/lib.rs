@@ -1071,9 +1071,21 @@ fn cmd_mcp(args: &Args) -> i32 {
     let result = (|| -> Result<i32, mcp::McpError> {
         let mut client = mcp::open_client(&server, spec, t)?;
         if action == "call" {
-            let r = client.call(tool.as_deref().unwrap_or(""), &arguments)?;
+            let name = tool.as_deref().unwrap_or("");
+            let r = match client.call(name, &arguments) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("{server}: {e}");
+                    eprintln!("{}", call_help(&mut client, &server, name));
+                    return Ok(1);
+                }
+            };
             println!("{}", mcp::result_text(&r, None));
-            return Ok(if py::truthy(r.get("isError")) { 1 } else { 0 });
+            if py::truthy(r.get("isError")) {
+                eprintln!("{}", call_help(&mut client, &server, name));
+                return Ok(1);
+            }
+            return Ok(0);
         }
         let tools = client.tools()?;
         if let Some(name) = &tool {
@@ -1117,6 +1129,52 @@ fn cmd_mcp(args: &Args) -> i32 {
             1
         }
     }
+}
+
+/// After a failed call: the tool's arguments and a call to copy, or (an unknown tool) the nearest names the server has.
+/// Ends with `tools_hint`, the line a small model follows.
+fn call_help(client: &mut emptyhand_control::mcp::Connection, server: &str, tool: &str) -> String {
+    use emptyhand_control::mcp_tools::{example, signature};
+    let me = session::own_command();
+    let mut lines = Vec::new();
+    if let Ok(tools) = client.tools() {
+        match tools.iter().find(|t| t.get("name").and_then(Value::as_str) == Some(tool)) {
+            Some(t) => {
+                let ex = py::dumps(&example(t.get("inputSchema")), false);
+                lines.push(format!("{tool} takes: {}", signature(t.get("inputSchema"))));
+                lines.push(format!("For example: {me} mcp call {server} {tool} '{ex}'"));
+            }
+            None => {
+                let mut names: Vec<String> = tools.iter().map(|t| py::str_of(t.get("name"))).collect();
+                let key = tool.to_lowercase();
+                names.sort_by_key(|n| std::cmp::Reverse(common_run(&n.to_lowercase(), &key)));
+                lines.push(format!(
+                    "{server} has no tool {tool}. Nearest: {}",
+                    names.iter().take(5).cloned().collect::<Vec<_>>().join(", ")
+                ));
+            }
+        }
+    }
+    lines.push(tools_hint(server));
+    lines.join("\n")
+}
+
+/// The longest run of characters two names share: enough to put `convert` next to `doc_convert`.
+fn common_run(a: &str, b: &str) -> usize {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut best = 0;
+    let mut prev = vec![0usize; b.len() + 1];
+    for x in &a {
+        let mut cur = vec![0usize; b.len() + 1];
+        for (j, y) in b.iter().enumerate() {
+            if x == y {
+                cur[j + 1] = prev[j] + 1;
+                best = best.max(cur[j + 1]);
+            }
+        }
+        prev = cur;
+    }
+    best
 }
 
 /// The last line of a failed call: where the tools and their arguments are. A small model follows the last line of an
@@ -1518,8 +1576,11 @@ fn run_print(task: &str, cwd: &Path, args: &Args) -> i32 {
             }
             // A tools-only session gets its tools as tools, so its first message names no servers to reach from bash.
             let no_servers: &[String] = &[];
-            let names = session::tools_only(&overrides).then_some(no_servers);
-            let task_md = format!("{}{}\n", session::context_block_with(cwd, trusted, names), task.trim());
+            let only = session::tools_only(&overrides);
+            let names = only.then_some(no_servers);
+            let index = if only { None } else { emptyhand_control::mcp_tools::settings_index() };
+            let task_md =
+                format!("{}{}\n", session::context_block_indexed(cwd, trusted, names, index.as_deref()), task.trim());
             let d = match session::create_with(cwd, false, &overrides, Some(trusted), true, &[("task.md", &task_md)]) {
                 Ok(d) => d,
                 Err(e) => {

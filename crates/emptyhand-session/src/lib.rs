@@ -1106,6 +1106,17 @@ pub fn own_command() -> String {
 
 /// The context block; `mcp_names` overrides the servers named (an ACP client brings its own).
 pub fn context_block_with(cwd: &Path, project: bool, mcp_names: Option<&[String]>) -> String {
+    context_block_indexed(cwd, project, mcp_names, None)
+}
+
+/// `context_block_with`, naming each MCP server's tools (`mcp_index`, one line a tool) instead of the servers alone,
+/// so a bash-mode model need not spend a turn on `mcp tools` before its first call.
+pub fn context_block_indexed(
+    cwd: &Path,
+    project: bool,
+    mcp_names: Option<&[String]>,
+    mcp_index: Option<&str>,
+) -> String {
     let max_chars = 40000;
     let mut parts = vec![format!("<environment>\n{}\n</environment>", environment(cwd))];
     let mut files: Vec<(PathBuf, &str)> = user_file().map(|f| vec![(f, "user_instructions")]).unwrap_or_default();
@@ -1141,7 +1152,15 @@ pub fn context_block_with(cwd: &Path, project: bool, mcp_names: Option<&[String]
     }
     let names = mcp_names.map_or_else(self::mcp_names, <[String]>::to_vec);
     if !names.is_empty() {
-        parts.push(mcp_note(&names, &format!("{} mcp", own_command())));
+        let note = mcp_note(&names, &format!("{} mcp", own_command()));
+        parts.push(match mcp_index.filter(|i| !i.trim().is_empty()) {
+            // The index replaces the bare list of names (the note's last lines).
+            Some(index) => {
+                let list = names.iter().map(|n| format!("- {n}")).collect::<Vec<_>>().join("\n");
+                note.replacen(&format!("\n{list}\n</mcp_servers>"), &format!("\n{index}\n</mcp_servers>"), 1)
+            }
+            None => note,
+        });
     }
     format!("<context>\n{}\n</context>\n\n", parts.join("\n"))
 }

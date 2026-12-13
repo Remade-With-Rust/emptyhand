@@ -416,7 +416,8 @@ impl Core {
             let trusted = agent.cfg.get("project_instructions") != Some(&json!(false));
             let no_servers: &[String] = &[];
             let names = agent.tools_only().then_some(no_servers);
-            text = emptyhand_session::context_block_with(&self.cwd, trusted, names) + &text;
+            let index = if names.is_none() { emptyhand_control::mcp_tools::settings_index() } else { None };
+            text = emptyhand_session::context_block_indexed(&self.cwd, trusted, names, index.as_deref()) + &text;
         }
         let t0 = Instant::now();
         crate::trace("submit");

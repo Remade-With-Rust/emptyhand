@@ -158,6 +158,95 @@ pub fn attach(agent: &mut emptyhand_core::Agent, dir: &std::path::Path) -> Vec<S
     problems
 }
 
+/// A tool's arguments, compactly: `name: type` for each property, `?` after an optional one.
+pub fn signature(schema: Option<&Value>) -> String {
+    let Some(s) = schema.and_then(Value::as_object) else { return String::new() };
+    let required: Vec<&str> =
+        s.get("required").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect();
+    s.get("properties")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .map(|(k, v)| {
+            let t = match v.get("type") {
+                Some(Value::String(t)) if t == "array" => {
+                    let item = v.get("items").and_then(|i| i.get("type")).and_then(Value::as_str).unwrap_or("any");
+                    format!("{item}[]")
+                }
+                Some(Value::String(t)) => t.clone(),
+                _ => "any".into(),
+            };
+            format!("{k}{}: {t}", if required.contains(&k.as_str()) { "" } else { "?" })
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// A ready-to-copy JSON argument object for a tool: its required arguments, each with a placeholder of its type.
+pub fn example(schema: Option<&Value>) -> Value {
+    let mut out = Obj::new();
+    let Some(s) = schema.and_then(Value::as_object) else { return Value::Object(out) };
+    let props = s.get("properties").and_then(Value::as_object);
+    for k in s.get("required").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+        let t = props.and_then(|p| p.get(k)).and_then(|v| v.get("type")).and_then(Value::as_str).unwrap_or("string");
+        out.insert(
+            k.into(),
+            match t {
+                "integer" | "number" => json!(0),
+                "boolean" => json!(false),
+                "array" => json!([]),
+                "object" => json!({}),
+                _ => json!("..."),
+            },
+        );
+    }
+    Value::Object(out)
+}
+
+/// The most tools of one server the index shows; the rest are named by count.
+const INDEX_MAX: usize = 40;
+
+/// The tool index a bash-mode session's first message carries: each server's tools, one line each (name, arguments,
+/// the first line of the description), so the model does not spend a turn listing them. Full schemas stay behind
+/// `mcp tools`. A server that cannot be listed is named with why.
+pub fn index(servers: &Obj, timeout: f64) -> String {
+    let mut out = Vec::new();
+    for (server, spec) in servers {
+        let tools = mcp::open_client(server, spec, timeout).and_then(|mut c| c.tools());
+        match tools {
+            Err(e) => out.push(format!("- {server}: (its tools could not be listed: {e})")),
+            Ok(tools) => {
+                out.push(format!("- {server}:"));
+                for t in tools.iter().take(INDEX_MAX) {
+                    let desc = py::str_or_empty(t.get("description"));
+                    let first = desc.trim().lines().next().unwrap_or("");
+                    out.push(format!(
+                        "  - {}({}) {}",
+                        py::str_of(t.get("name")),
+                        signature(t.get("inputSchema")),
+                        py::take_chars(first, 100)
+                    ));
+                }
+                if tools.len() > INDEX_MAX {
+                    out.push(format!(
+                        "  - ... and {} more (`mcp tools {server}` lists them all)",
+                        tools.len() - INDEX_MAX
+                    ));
+                }
+            }
+        }
+    }
+    out.join("\n")
+}
+
+/// The tool index of the settings' MCP servers, for a bash-mode session's first message; None when none is set up.
+/// Each server is given a short time to answer, so a slow one only costs the session a few seconds at the start.
+pub fn settings_index() -> Option<String> {
+    let settings = emptyhand_session::read_settings().unwrap_or_default();
+    let servers = mcp::servers(&settings);
+    (!servers.is_empty()).then(|| index(&servers, 20.0))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -167,6 +256,15 @@ mod tests {
         assert_eq!(tool_name("ragconverter", "ragconverter_convert"), "ragconverter__ragconverter_convert");
         assert_eq!(tool_name("faucet-twin", "list.campaigns"), "faucet-twin__list_campaigns");
         assert_eq!(tool_name(&"s".repeat(40), &"t".repeat(40)).len(), NAME_MAX);
+    }
+
+    #[test]
+    fn a_signature_and_an_example_come_from_the_schema() {
+        let schema = json!({"type": "object", "properties": {
+            "files": {"type": "array", "items": {"type": "string"}}, "engines": {"type": "string"}, "n": {"type": "integer"}},
+            "required": ["files", "n"]});
+        assert_eq!(signature(Some(&schema)), "files: string[], engines?: string, n: integer");
+        assert_eq!(example(Some(&schema)), json!({"files": [], "n": 0}));
     }
 
     #[test]

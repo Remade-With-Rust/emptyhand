@@ -13,6 +13,16 @@ format or a crate's API; a patch release (0.x.y) does not.
   quoting JSON in bash: on a conversion task, qwen3:8b went from 0 of 3 to 3 of 3
   ([docs/evals/2026-12-13-freehand-vs-emptyhand.md](docs/evals/2026-12-13-freehand-vs-emptyhand.md)).
 
+- **Mylodon pairing.** `mylodon serve` is recognised by its models list (`emptyhand models` says `mylodon`), and its
+  context window is read from it.
+- **A tool index in bash mode.** A session's first message lists each MCP server's tools, one line each (name,
+  arguments, first line of the description), so the model doesn't spend a turn on `mcp tools` before its first
+  call. Full schemas stay behind `mcp tools`.
+- **Help after a failed `mcp call`.** The tool's arguments and a call to copy, or, for a tool that doesn't exist,
+  the server's nearest tool names.
+- `tools/compare/model_server_check.sh`: the release check for a model server (what Emptyhand sees, the tool-use
+  suite, an MCP task in bash and tools-only modes), with a small notes MCP server for it.
+
 ### Fixed
 
 - A session on Ollama asks `/api/show` about its own model only. It asked about every installed model on every
