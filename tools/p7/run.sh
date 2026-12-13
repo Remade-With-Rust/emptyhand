@@ -10,7 +10,8 @@
 # Both arms: the same dataset and tasks, model, endpoint and flat prices (each adapter fixes the transport and prices
 # the same way). Effort is both harnesses' frozen default, high: Harbor 0.28 refuses reasoning_effort from an adapter
 # that does not declare it, and neither adapter does. The key is read from a file and passed as the agent's environment, never written into
-# the repository. Extra args go to `harbor run` (e.g. -l 3, or -i TASK ...).
+# the repository. Extra args go to `harbor run` (e.g. -l 3, or -i TASK ...). AK_EXTRA adds settings for both arms'
+# sessions, e.g. AK_EXTRA="--ak context_window=16384" (a hosted model's window, matched to a local run).
 set -euo pipefail
 arm=$1; job=$2; shift 2
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -27,5 +28,5 @@ esac
 export PYTHONPATH="$here/integrations/harbor${PYTHONPATH:+:$PYTHONPATH}"
 exec "$HB/harbor" run -d terminal-bench/terminal-bench-cpu-only -a "$agent" -m "$MODEL" \
     --ak "provider=$PROVIDER" --ak "api_base=$API_BASE" --ak "api_key_env=$KEY_ENV" \
-    --ae "$KEY_ENV=$(cat "${XAI_KEY_FILE:?set XAI_KEY_FILE}")" "${extra[@]}" \
+    --ae "$KEY_ENV=$(cat "${XAI_KEY_FILE:?set XAI_KEY_FILE}")" "${extra[@]}" ${AK_EXTRA:-} \
     -n "${CONCURRENCY:-1}" -o "${JOBS:-/root/p7-jobs}" --job-name "$job" "$@"
