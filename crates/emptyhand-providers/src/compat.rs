@@ -71,6 +71,12 @@ fn entry_window(m: &Value) -> Option<u64> {
 
 /// Ask the server at `api_base` what it serves. None when `/models` does not answer.
 pub fn probe(api_base: &str, key: Option<&str>, timeout: Duration) -> Option<Server> {
+    probe_for(api_base, key, timeout, None)
+}
+
+/// `probe`, asking Ollama for the context window of `only` alone when it is given: a session uses one model, and an
+/// Ollama with many models installed would otherwise get one `/api/show` per model on every session start.
+pub fn probe_for(api_base: &str, key: Option<&str>, timeout: Duration, only: Option<&str>) -> Option<Server> {
     let base = api_base.trim_end_matches('/');
     let listed = get_json(&format!("{base}/models"), key, timeout)?;
     let entries =
@@ -109,7 +115,7 @@ pub fn probe(api_base: &str, key: Option<&str>, timeout: Duration) -> Option<Ser
     if server.kind == "unknown" && get_json(&format!("{root}/api/version"), key, timeout).is_some() {
         server.kind = "ollama".into();
         for m in &mut server.models {
-            if m.context_window.is_none() {
+            if m.context_window.is_none() && only.is_none_or(|o| o == m.id) {
                 let show = post_json(&format!("{root}/api/show"), &json!({"model": m.id}), timeout);
                 m.context_window = show.and_then(|s| {
                     s.get("model_info").and_then(Value::as_object).and_then(|info| {
@@ -132,6 +138,64 @@ pub fn is_local(api_base: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// A fake Ollama: two models listed, `/api/version` answers, `/api/show` gives each a window and counts who asked.
+    fn fake_ollama() -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{BufRead, BufReader, Read, Write};
+        let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = shown.clone();
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::thread::spawn(move || {
+            for s in listener.incoming().flatten() {
+                let mut r = BufReader::new(s.try_clone().expect("clone"));
+                let mut first = String::new();
+                if r.read_line(&mut first).is_err() {
+                    continue;
+                }
+                let mut len = 0;
+                loop {
+                    let mut h = String::new();
+                    if r.read_line(&mut h).is_err() || h.trim().is_empty() {
+                        break;
+                    }
+                    if let Some(v) = h.to_ascii_lowercase().strip_prefix("content-length:") {
+                        len = v.trim().parse().unwrap_or(0);
+                    }
+                }
+                let mut body = vec![0; len];
+                let _ = r.read_exact(&mut body);
+                let path = first.split_whitespace().nth(1).unwrap_or("").to_string();
+                let (code, text) = match path.as_str() {
+                    "/v1/models" => (200, r#"{"data":[{"id":"a"},{"id":"b"}]}"#.to_string()),
+                    "/api/version" => (200, r#"{"version":"0.33"}"#.to_string()),
+                    "/api/show" => {
+                        let v: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+                        log.lock().expect("log").push(py::str_or_empty(v.get("model")));
+                        (200, r#"{"model_info":{"x.context_length":8192}}"#.to_string())
+                    }
+                    _ => (404, "{}".to_string()),
+                };
+                let mut s = s;
+                let _ =
+                    write!(s, "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len());
+            }
+        });
+        (format!("http://127.0.0.1:{port}/v1"), shown)
+    }
+
+    #[test]
+    fn a_session_asks_ollama_about_its_own_model_only() {
+        let (base, shown) = fake_ollama();
+        let s = probe_for(&base, None, Duration::from_secs(5), Some("a")).expect("probe");
+        assert_eq!(s.kind, "ollama");
+        assert_eq!(*shown.lock().expect("log"), ["a"], "one /api/show, for the model in use");
+        assert_eq!(s.models.iter().find(|m| m.id == "a").and_then(|m| m.context_window), Some(8192));
+        shown.lock().expect("log").clear();
+        // `emptyhand models` lists every model with its window: there every model is asked about.
+        probe(&base, None, Duration::from_secs(5)).expect("probe");
+        assert_eq!(*shown.lock().expect("log"), ["a", "b"]);
+    }
+
     use super::*;
 
     #[test]

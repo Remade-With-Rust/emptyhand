@@ -322,7 +322,7 @@ fn detect(overrides: &mut Obj) -> Result<(), String> {
     }
     let key = overrides.get("api_key_env").and_then(Value::as_str).and_then(|e| emptyhand_providers::api_key(Some(e)));
     let named = overrides.get("model").and_then(Value::as_str).map(str::to_string);
-    let Some(server) = compat::probe(&base, key.as_deref(), Duration::from_secs(5)) else {
+    let Some(server) = compat::probe_for(&base, key.as_deref(), Duration::from_secs(5), named.as_deref()) else {
         if named.is_some() {
             return Ok(()); // a service without GET /models: go on with the model named
         }

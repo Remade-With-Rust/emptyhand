@@ -3,6 +3,21 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## Unreleased
+
+### Added
+
+- **Tools-only sessions** (`--tools-only`, or `"tools_only": true` in the settings). The model has no shell. Its
+  tools are the MCP servers' tools, offered directly as `<server>__<tool>` with each server's own schema. A server
+  started read-only stays read-only, whatever the model asks for. Small models also stop guessing tool names and
+  quoting JSON in bash: on a conversion task, qwen3:8b went from 0 of 3 to 3 of 3
+  ([docs/evals/2026-12-13-freehand-vs-emptyhand.md](docs/evals/2026-12-13-freehand-vs-emptyhand.md)).
+
+### Fixed
+
+- A session on Ollama asks `/api/show` about its own model only. It asked about every installed model on every
+  start.
+
 ## 0.2.1 — 2026-12-12
 
 From the first trials against production MCP servers and a local model server.
