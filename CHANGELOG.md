@@ -3,6 +3,19 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## Unreleased
+
+### Corrected
+
+- The bash-mode results quoted for 0.3.0 and 0.4.0 ("0/3 to 2/3", "1/3 to 3/3") were wrong. The notes test server
+  kept its notes in memory, and bash mode starts a server process per call, so its count was always 0. With a
+  file-backed server, bash mode passes 10/10 on that task. Hybrid's edge there is speed (about 10 s against
+  19–79 s), not success. See the correction in
+  [docs/evals/2026-12-13-mylodon-pairing.md](docs/evals/2026-12-13-mylodon-pairing.md).
+- `tools/compare/model_server_check.sh` names every mode (bash passes `--no-mcp-native`, since sessions with MCP
+  servers are hybrid by default). Its notes server keeps its notebook in a file, and a run passes only if the
+  notebook holds what the reply claims.
+
 ## 0.4.0 — 2026-12-13
 
 ### Added

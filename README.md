@@ -57,7 +57,7 @@ results.
 | **Hostile input**: 26,300 malformed model streams, MCP and ACP frames and transcripts | **0 panics** and no allocation over 4 GB; a 512 MB line or body stops at about **64 MB** | [fuzz](docs/evals/2026-12-11-p8-fuzz.md) |
 | **Local models**: a scripted tool-use suite through the real loop | Qwen3-4B passes on llama.cpp, Ollama and mistral.rs | [evals](docs/evals) |
 | **MCP tools with a small local model**: a document-conversion task, qwen3:8b, 3 runs per arm | the reference harness, bash only: **0/3**; Emptyhand `--tools-only`: **3/3**, under a minute each | [comparison](docs/evals/2026-12-13-freehand-vs-emptyhand.md) |
-| **With Mylodon** (`mylodon serve`, Qwen3-4B), its tool-call grammar on | MCP task: bash mode 1/3, **hybrid (the default with MCP servers) 3/3 in ~10 s**, `--tools-only` 3/3; the tool-use suite 7/7 | [pairing](docs/evals/2026-12-13-mylodon-pairing.md) |
+| **With Mylodon** (`mylodon serve`, Qwen3-4B), its tool-call grammar on | MCP task: bash mode 10/10 in 19–79 s; **hybrid (the default with MCP servers) 3/3 in ~10 s**; `--tools-only` 3/3; the tool-use suite 7/7 | [pairing](docs/evals/2026-12-13-mylodon-pairing.md) |
 
 **Not measured yet: task success with frontier models.** Ten Terminal-Bench tasks on a local 8B model: neither
 Emptyhand nor the reference harness solved any, with the same number of turns

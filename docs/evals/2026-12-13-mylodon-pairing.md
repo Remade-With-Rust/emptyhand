@@ -1,5 +1,12 @@
 # Emptyhand with Mylodon (`mylodon serve`), 2026-12-13
 
+> **Correction, later on 2026-12-13.** Every *bash-mode* number on the notes task below is invalid. Bash mode starts
+> a fresh MCP server process for each `emptyhand mcp call`, since Windows has no persistent servers. The test
+> server kept its notes in memory, so `count_notes` always answered 0. "Failures" were the model reporting that 0
+> honestly; "passes" were the model ignoring it. With the notes kept in a file and a judge that checks the notebook
+> itself, see [the valid numbers](#corrected-the-valid-bash-mode-numbers) at the end. The hybrid and tools-only
+> numbers stand: those modes hold one connection per session.
+
 **Result.** On a 4B local model, Mylodon's tool-call grammar and Emptyhand 0.3.0's tool index together take an MCP
 task in bash mode from 0/3 to 2/3. Tools-only mode passes 3/3 throughout, and the grammar makes it fast and steady.
 
@@ -68,3 +75,24 @@ Two of the control's bash failures added both notes but never reported the count
 model to finish the task in the one mode where MCP calls are free text. The structured modes are already at the
 ceiling. With 3 runs a mode this is a signal, not proof. It does show the loop works end to end: sessions become
 labelled rows, rows become a LoRA, and the LoRA is served back to Emptyhand.
+
+## Corrected: the valid bash-mode numbers
+
+The same server, grammar on, with Emptyhand 0.4.0 (`--no-mcp-native`). The notes server keeps its notebook in a
+file (`NOTES_FILE`). A run passes only if the notebook really holds the two notes and the reply says 2.
+
+| bash mode, 10 runs | passed | per run |
+|---|---:|---:|
+| control (no LoRA) | **10/10** | 19–79 s |
+| LoRA v1 | 9/10 | 22–173 s |
+
+- **The model does this task fine in bash mode.** Hybrid's edge here is speed (about 10 s against 19–79 s), not
+  success.
+- **Hybrid stays the default** for three reasons:
+  - it's faster;
+  - its MCP calls are structured, so Mylodon's grammar holds them to their schemas;
+  - it holds one connection per session, so a server that keeps state in memory keeps it. In bash mode on Windows
+    such a server loses its state between calls, which is exactly what broke this test.
+- **LoRA v1 shows no gain.** Part of its training data came from the invalid bash runs. The pipeline works (labelled
+  rows, then a LoRA, then served); the data didn't. A useful retrain needs clean rows and a task where the base
+  model isn't already at 10/10.
