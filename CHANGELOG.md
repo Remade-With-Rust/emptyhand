@@ -3,7 +3,9 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
-## Unreleased
+## 0.4.1 — 2026-12-13
+
+A documentation release: the corrected results below, on crates.io as well. No code change.
 
 ### Corrected
 

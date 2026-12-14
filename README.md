@@ -80,7 +80,7 @@ dominates, so the end-to-end gain is largest on short tasks, cold starts and man
   on whole processes, with pinned cores, alternating arms and a null arm. Every comparison names its harness in
   `tools/`.
 
-> **Current release: `0.4.0`.** The command line and the session format are stable within 0.4. The release
+> **Current release: `0.4.1`.** The command line and the session format are stable within 0.4. The release
 > history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Security
