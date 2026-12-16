@@ -32,6 +32,25 @@ jobs:
         shell: bash
         run: cargo tree -i serde_json | head -1 | grep -q rusty_json_turbo
 
+  # The agent as a library in another program: no C in the build, and the tests of `Agent::in_memory` without the
+  # `faults` feature that the workspace's test build turns on.
+  embed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup toolchain install
+      - name: No C compiler is needed
+        env:
+          CC: /bin/false
+          CXX: /bin/false
+        run: cargo check -p emptyhand-core --no-default-features --locked
+      - name: No cc, cmake or -sys crate is in the tree
+        shell: bash
+        run: |
+          tree=$(cargo tree -p emptyhand-core --no-default-features -e normal,build --prefix none --locked)
+          if grep -E '^(cc|cmake|[a-z0-9_-]+-sys) v' <<< "$tree"; then exit 1; fi
+      - run: cargo test -p emptyhand-core --no-default-features --test embedded --locked
+
   fmt:
     runs-on: ubuntu-latest
     steps:

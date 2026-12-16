@@ -12,7 +12,7 @@ description = "Emptyhand's interactive terminal session: the full screen, the in
 serde_json = { workspace = true }
 emptyhand-api = { workspace = true }
 emptyhand-core = { workspace = true }
-emptyhand-providers = { workspace = true }
+emptyhand-providers = { workspace = true, features = ["tls"] }
 emptyhand-session = { workspace = true }
 emptyhand-store = { workspace = true }
 emptyhand-control = { workspace = true }

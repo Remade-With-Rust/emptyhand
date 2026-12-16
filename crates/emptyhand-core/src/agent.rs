@@ -124,7 +124,8 @@ pub type PostBashHook = Box<dyn FnMut(&str, i32, f64) + Send>;
 /// The parts of the agent a provider calls back into while a request runs.
 pub struct Io {
     pub trace: Trace,
-    log_dir: PathBuf,
+    /// None for an in-memory session: log lines go to the observer only.
+    log_dir: Option<PathBuf>,
     pub log_to_stderr: bool,
     pub observer: Option<Observer>,
     pub cancel: Cancel,
@@ -147,9 +148,14 @@ pub struct Io {
 
 impl Io {
     pub fn log(&mut self, msg: &str) {
+        if self.log_dir.is_none() && !self.log_to_stderr {
+            return self.observe("log", obj(json!({"message": msg}))); // no line to stamp: the clock's zone is not read
+        }
         let stamp = jiff::ZonedDateTime::now().strftime("%H:%M:%S").to_string();
         let line = format!("{stamp} {msg}");
-        if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(self.log_dir.join("harness.log")) {
+        if let Some(dir) = &self.log_dir
+            && let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(dir.join("harness.log"))
+        {
             let _ = writeln!(f, "{line}");
         }
         if self.log_to_stderr {
@@ -245,7 +251,10 @@ struct Summary {
 }
 
 pub struct Agent {
+    /// The session directory; empty for an in-memory session.
     pub h: PathBuf,
+    /// Whether the session lives in files (`new`) or only in memory (`in_memory`).
+    files: bool,
     log_dir: PathBuf,
     state_dir: PathBuf,
     out_dir: PathBuf,
@@ -288,9 +297,34 @@ pub struct Agent {
 pub trait ToolHost: Send {
     /// The tools, as `{"type": "function", "name", "description", "parameters"}` like the bash spec.
     fn specs(&self) -> Vec<Value>;
-    /// Run the tool `name` with `args`: its result as text, or None when this host has no such tool.
-    fn call(&mut self, name: &str, args: &Value) -> Option<String>;
+    /// Run the tool `name` with `args`: its result, or None when this host has no such tool.
+    fn call(&mut self, name: &str, args: &Value) -> Option<ToolReply>;
 }
+
+/// What a host's tool returned.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ToolReply {
+    /// A result for the model, which gets another call.
+    Text(String),
+    /// A result that ends the run: `run_turn` returns (`FINISHED_BY_TOOL`, this text) without calling the model again.
+    /// The reply's remaining tool calls are not run; each is paired with a result saying so.
+    Final(String),
+}
+
+impl From<String> for ToolReply {
+    fn from(text: String) -> Self {
+        ToolReply::Text(text)
+    }
+}
+
+impl From<&str> for ToolReply {
+    fn from(text: &str) -> Self {
+        ToolReply::Text(text.into())
+    }
+}
+
+/// The status `run_turn` returns when a tool ended the run (`ToolReply::Final`).
+pub const FINISHED_BY_TOOL: &str = "finished_by_tool";
 
 /// Opened once, from any thread; waited on with a timeout (a command waits for the files' checkpoint).
 #[derive(Default)]
@@ -371,6 +405,36 @@ impl Agent {
         for d in [&log_dir, &state_dir, &out_dir] {
             let _ = fs::create_dir_all(d);
         }
+        let mut agent = Self::build(emptyhand_providers::get(None).expect("the Responses provider is built in"));
+        agent.io.trace = Trace::new(&trace_dir(root));
+        agent.io.log_dir = Some(log_dir.clone());
+        agent.io.log_to_stderr = true;
+        agent.user = crate::home::user_name();
+        agent.files = true;
+        agent.h = root.to_path_buf();
+        (agent.log_dir, agent.state_dir, agent.out_dir) = (log_dir, state_dir, out_dir);
+        agent
+    }
+
+    /// A session held only in memory, for a program that embeds the agent: `provider` calls the model, `cfg` is laid
+    /// over the default config, and `prompt` is the system prompt as it is sent.
+    ///
+    /// Nothing is read from or written to disk (no transcript, journal, call trace, tool output or log), and no
+    /// environment variable is read: the provider holds its own credentials, and `send` gets no token. There is no
+    /// shell: the session is tools-only whatever `cfg` says, so its tools are `tool_host`'s. `items`, `meta`, the
+    /// observer and the record work as usual. Put the question in with `submit`, or push to `items` and call
+    /// `run_turn`; the loading, locking and API-switching methods do nothing here or say they cannot.
+    pub fn in_memory(provider: Box<dyn Provider>, cfg: Obj, prompt: impl Into<String>) -> Result<Self, String> {
+        compaction::validate(cfg.get("compaction"))?;
+        let mut agent = Self::build(provider);
+        agent.cfg.extend(cfg);
+        agent.prompt = prompt.into();
+        agent.state_loaded = true;
+        Ok(agent)
+    }
+
+    /// An agent with no directory yet, which reads and writes nothing.
+    fn build(provider: Box<dyn Provider>) -> Self {
         let t0 = now();
         let meta = obj(json!({
             "turn": 0, "t0": t0, "status": "running", "finish_summary": null, "model_calls": 0,
@@ -383,11 +447,12 @@ impl Agent {
             "session_id": uuid::Uuid::new_v4().simple().to_string(), "auth": null,
         }));
         Self {
-            h: root.to_path_buf(),
+            h: PathBuf::new(),
+            files: false,
             io: Io {
-                trace: Trace::new(&trace_dir(root)),
-                log_dir: log_dir.clone(),
-                log_to_stderr: true,
+                trace: Trace::off(),
+                log_dir: None,
+                log_to_stderr: false,
                 observer: None,
                 cancel: Cancel::new(),
                 req: None,
@@ -403,9 +468,9 @@ impl Agent {
                 last_transport: String::new(),
                 steer: Arc::new(Mutex::new(None)),
             },
-            log_dir,
-            state_dir,
-            out_dir,
+            log_dir: PathBuf::new(),
+            state_dir: PathBuf::new(),
+            out_dir: PathBuf::new(),
             cfg: text::default_config(),
             prompt: String::new(),
             items: Vec::new(),
@@ -417,11 +482,11 @@ impl Agent {
             notes: Vec::new(),
             state_loaded: false,
             meta,
-            provider: emptyhand_providers::get(None).expect("the Responses provider is built in"),
+            provider,
             t0,
             retry_waited: 0.0,
             summary_request: None,
-            user: crate::home::user_name(),
+            user: String::new(),
             login_hint: "`emptyhand login`".into(),
             pre_bash_hook: None,
             post_bash_hook: None,
@@ -450,9 +515,9 @@ impl Agent {
         }
     }
 
-    /// A tools-only session: no bash, only the tool host's tools (config `tools_only`).
+    /// A tools-only session: no bash, only the tool host's tools (config `tools_only`, and every in-memory session).
     pub fn tools_only(&self) -> bool {
-        truthy(self.cfg.get("tools_only"))
+        !self.files || truthy(self.cfg.get("tools_only"))
     }
 
     /// A hybrid session: bash, and beside it the tool host's tools as the model's own (config `mcp_native`), so every
@@ -547,7 +612,9 @@ impl Agent {
         if let Value::Object(f) = fields {
             rec.extend(f);
         }
-        if let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(self.log_dir.join("journal.jsonl")) {
+        if self.files
+            && let Ok(mut f) = fs::OpenOptions::new().create(true).append(true).open(self.log_dir.join("journal.jsonl"))
+        {
             let line = py::dumps(&Value::Object(rec.clone()), false);
             if crate::faults::hit(&format!("journal {kind}: torn line")) {
                 let _ = f.write_all(&line.as_bytes()[..line.len() / 2]);
@@ -565,6 +632,7 @@ impl Agent {
         let Ok(mut r) = m.lock() else { return };
         f(r.as_mut());
         if let Some(e) = r.take_error()
+            && self.files
             && let Ok(mut log) = fs::OpenOptions::new().create(true).append(true).open(self.log_dir.join("harness.log"))
         {
             let _ = writeln!(log, "record: {e}");
@@ -574,6 +642,9 @@ impl Agent {
     // ---- files ---------------------------------------------------------------------------------------------------- //
 
     pub fn load_config(&mut self) {
+        if !self.files {
+            return;
+        }
         let p = self.h.join("config.json");
         let raw = match fs::read(&p) {
             Ok(r) => r,
@@ -600,6 +671,9 @@ impl Agent {
     }
 
     pub fn load_prompt(&mut self) {
+        if !self.files {
+            return;
+        }
         let p = self.h.join("prompt.md");
         let raw = fs::read_to_string(&p).unwrap_or_else(|_| {
             let _ = fs::write(&p, "You are a coding agent.\n");
@@ -680,6 +754,11 @@ impl Agent {
 
     pub fn save_transcript(&mut self, good: bool) {
         self.meta.insert("transcript_edit_pending".into(), json!(self.edited_pending));
+        if !self.files {
+            self.saved_len = self.items.len();
+            self.recorded(|r| r.transcript(&self.items));
+            return;
+        }
         let raw = write_json(&self.h.join("transcript.json"), &json!({"items": self.items})).unwrap_or_default();
         self.saved_bytes = raw.len();
         self.transcript_sha = sha_hex(&raw);
@@ -696,6 +775,9 @@ impl Agent {
     /// Adopt an edited transcript.json. Items appended since the file was written (this turn's model output and tool
     /// results, when the edit happened mid-turn through bash) are kept after the edited items.
     pub fn load_transcript_if_edited(&mut self, when: &str) {
+        if !self.files {
+            return;
+        }
         let Ok(raw) = fs::read(self.h.join("transcript.json")) else { return };
         let digest = sha_hex(&raw);
         if digest == self.transcript_sha {
@@ -759,6 +841,9 @@ impl Agent {
 
     /// Between turns: take up what another process did with this session since this one last saved it.
     pub fn sync(&mut self) -> bool {
+        if !self.files {
+            return false;
+        }
         let theirs = read_json(&self.state_dir.join("meta.json"))
             .and_then(|d| d.get("transcript_sha").and_then(Value::as_str).map(str::to_string));
         let Some(theirs) = theirs.filter(|t| !t.is_empty() && *t != self.transcript_sha) else { return false };
@@ -774,7 +859,9 @@ impl Agent {
     pub fn save_meta(&mut self) {
         let elapsed = round_to(now() - self.float("t0"), 1);
         self.meta.insert("elapsed_s".into(), json!(elapsed));
-        let _ = write_json(&self.state_dir.join("meta.json"), &Value::Object(self.meta.clone()));
+        if self.files {
+            let _ = write_json(&self.state_dir.join("meta.json"), &Value::Object(self.meta.clone()));
+        }
         self.recorded(|r| r.meta(&self.meta));
         if let Some(tap) = &self.meta_tap {
             tap(&self.cfg, &self.meta);
@@ -793,6 +880,9 @@ impl Agent {
     /// e.g. Claude after GPT through one gateway). The transcript is converted to that API's format, earlier
     /// reasoning left out (it only verifies for the model that wrote it), and the model is told.
     pub fn switch_api(&mut self, model: &str, provider: &str, settings: &Obj) -> Result<(), String> {
+        if !self.files {
+            return Err("an in-memory session keeps the provider it was made with".into());
+        }
         self.load_transcript_if_edited("between turns");
         let old = self.provider.name().to_string();
         let items = emptyhand_providers::convert::convert(&self.items, &old, provider)
@@ -828,6 +918,9 @@ impl Agent {
 
     /// Resume after a restart. Returns whether a previous state existed.
     pub fn load_state(&mut self) -> bool {
+        if !self.files {
+            return false;
+        }
         let Some(Value::Object(meta)) = read_json(&self.state_dir.join("meta.json")).filter(|m| truthy(Some(m))) else {
             return false;
         };
@@ -864,6 +957,9 @@ impl Agent {
     /// The secret for the next call and which credential it is: "api_key" or "none". (ChatGPT, Google and Copilot
     /// sign-ins are not part of Emptyhand: `SignIn` is a stub, plan §9.)
     fn credentials(&self) -> (Option<String>, &'static str) {
+        if !self.files {
+            return (None, "none"); // an embedding program's provider holds its own
+        }
         let mode = if truthy(self.cfg.get("auth")) { py::str_of(self.cfg.get("auth")) } else { "auto".into() };
         if mode == "google" {
             // Upstream signs in through google-auth; Emptyhand takes an access token the person already has
@@ -1260,7 +1356,7 @@ impl Agent {
         let out = int(u.get("output_tokens"));
         let reasoning = int(u.get("output_tokens_details").and_then(|d| d.get("reasoning_tokens")));
         let priced = py::str_of(self.cfg.get("model"));
-        let pr = pricing::pricing_for(&self.cfg);
+        let pr = if self.files { pricing::pricing_for(&self.cfg) } else { pricing::known_pricing(&self.cfg) };
         let reported = u.get("cost_usd").filter(|c| c.is_number()).and_then(Value::as_f64);
         let (cost, has_cost) = if let Some(pr) = pr {
             let long_above =
@@ -1403,7 +1499,10 @@ impl Agent {
             self.turn(),
             &uuid::Uuid::new_v4().simple().to_string()[..8]
         ));
-        let _ = write_json(&archive, &json!({"items": original}));
+        if self.files {
+            let _ = write_json(&archive, &json!({"items": original}));
+        }
+        let archived = if self.files { json!(shown(&archive)) } else { Value::Null };
         let turn = self.turn();
         self.io.trace.edit(turn, "compaction", &original, &replacement);
         let (old_n, new_n) = (original.len(), replacement.len());
@@ -1414,8 +1513,11 @@ impl Agent {
         self.edited_pending = true;
         self.save_transcript(true);
         self.save_meta();
-        self.compaction_event("compaction", json!({"tokens_before": before, "estimated_tokens_after": self.context_est,
-            "old_items": old_n, "new_items": new_n, "archive": shown(&archive), "reason": reason, "fallback": !enabled}));
+        self.compaction_event(
+            "compaction",
+            json!({"tokens_before": before, "estimated_tokens_after": self.context_est,
+            "old_items": old_n, "new_items": new_n, "archive": archived, "reason": reason, "fallback": !enabled}),
+        );
         Ok(true)
     }
 
@@ -1620,8 +1722,10 @@ impl Agent {
     pub fn finish(&mut self, status: &str, summary: &str) {
         self.meta.insert("status".into(), json!(status));
         self.meta.insert("finish_summary".into(), json!(summary));
-        let _ = fs::write(self.log_dir.join("result.md"), format!("# {status}\n\n{summary}\n"));
-        crate::faults::point("result.md written");
+        if self.files {
+            let _ = fs::write(self.log_dir.join("result.md"), format!("# {status}\n\n{summary}\n"));
+            crate::faults::point("result.md written");
+        }
         self.journal("finish", json!({"status": status, "summary": py::take_chars(summary, 2000)}));
         self.save_transcript(true);
         self.save_meta();
@@ -1636,6 +1740,9 @@ impl Agent {
 
     /// Load state, config and prompt. Returns whether an earlier run of this session was resumed.
     pub fn start(&mut self) -> Result<bool, String> {
+        if !self.files {
+            return Ok(false);
+        }
         let resumed = self.load_state();
         self.state_loaded = true;
         self.load_config();
@@ -1651,6 +1758,9 @@ impl Agent {
 
     /// An advisory lock per session directory so two processes cannot run one session at once.
     pub fn lock(&self) -> Result<fs::File, String> {
+        if !self.files {
+            return Err("an in-memory session has no directory to lock".into());
+        }
         let _ = fs::create_dir_all(&self.state_dir);
         let f = fs::OpenOptions::new()
             .create(true)
@@ -1677,7 +1787,7 @@ impl Agent {
                 return 1;
             }
         };
-        if !resumed {
+        if !resumed && self.files {
             let task = fs::read_to_string(self.h.join("task.md")).unwrap_or_else(|_| "No task given.".into());
             self.items = vec![self.provider.user(vec![json!({"type": "input_text", "text": task})])];
             self.save_transcript(true);
@@ -1718,7 +1828,7 @@ impl Agent {
         self.meta.insert("status".into(), json!("running"));
         self.save_transcript(true);
         let (status, summary) = self.run_turn(true)?;
-        let done = status == "replied" || status == "done";
+        let done = status == "replied" || status == "done" || status == FINISHED_BY_TOOL;
         self.meta.insert("status".into(), json!(if done { "idle".to_string() } else { status.clone() }));
         self.meta.insert("finish_summary".into(), if done { Value::Null } else { json!(summary) });
         if status == "error" {
@@ -1831,7 +1941,7 @@ impl Agent {
                         return Ok(self.context_full());
                     }
                     let last_good = self.state_dir.join("transcript.last_good.json");
-                    if self.edited_pending && e.rejects_transcript_edit() && last_good.is_file() {
+                    if self.files && self.edited_pending && e.rejects_transcript_edit() && last_good.is_file() {
                         self.items = read_json(&last_good)
                             .and_then(|d| d.get("items").and_then(Value::as_array).cloned())
                             .unwrap_or_default();
@@ -1967,8 +2077,16 @@ impl Agent {
                 self.journal("assistant", json!({"text": reply}));
             }
             let n_calls = calls.len();
+            let mut ended: Option<(String, String)> = None; // the tool that ended the run, and its result
             for (k, call) in calls.into_iter().enumerate() {
                 let k = k + 1;
+                if let Some((by, _)) = &ended {
+                    let skipped = format!("[not run: {by} ended the run before this call]");
+                    let tr = self.provider.tool_result(&call.call_id, &skipped);
+                    self.items.push(tr);
+                    self.journal("tool_skipped", json!({"tool": call.name, "ended_by": by}));
+                    continue;
+                }
                 self.check_cancel()?;
                 let name = call.name.clone();
                 let name_s = py::str_of(Some(&name));
@@ -1992,7 +2110,13 @@ impl Agent {
                         let a = args.as_object().cloned().unwrap_or_default();
                         self.tool_bash(&a, k)?
                     } else if let Some(r) = self.tool_host.as_mut().and_then(|h| h.call(&name_s, &args)) {
-                        r
+                        match r {
+                            ToolReply::Text(t) => t,
+                            ToolReply::Final(t) => {
+                                ended = Some((name_s.clone(), t.clone()));
+                                t
+                            }
+                        }
                     } else if only {
                         let names: Vec<String> = self.tools().iter().map(|t| py::str_of(t.get("name"))).collect();
                         format!("unknown tool {name_s}: this session has no shell; its tools are {}", names.join(", "))
@@ -2007,7 +2131,7 @@ impl Agent {
             }
             self.load_transcript_if_edited("mid-turn"); // edited through bash during this turn: keep the edit
             self.flush_notes(); // so transcript.json is exactly what the next call sends
-            if self.cfg.get("status_line").is_none_or(|v| truthy(Some(v))) {
+            if ended.is_none() && self.cfg.get("status_line").is_none_or(|v| truthy(Some(v))) {
                 let line = self.status_line();
                 self.append_note(&line);
             }
@@ -2016,6 +2140,9 @@ impl Agent {
             let line = self.status_line();
             let msg = format!("{} | {n_calls} tool calls | {} items", &line[10..], self.items.len());
             self.log(&msg);
+            if let Some((_, result)) = ended {
+                return Ok((FINISHED_BY_TOOL.into(), result));
+            }
             // A reply cut off by the output limit is not the model's decision to stop: it gets another call.
             if n_calls == 0 && !incomplete {
                 return Ok((if interactive { "replied" } else { "done" }.into(), reply));

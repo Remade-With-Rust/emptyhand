@@ -23,7 +23,7 @@ emptyhand-eval = { workspace = true }
 serde_json = { workspace = true }
 emptyhand-api = { workspace = true }
 emptyhand-core = { workspace = true }
-emptyhand-providers = { workspace = true }
+emptyhand-providers = { workspace = true, features = ["tls"] }
 emptyhand-session = { workspace = true }
 emptyhand-store = { workspace = true }
 emptyhand-control = { workspace = true }
@@ -38,6 +38,8 @@ rpassword = "7.5.5"
 workspace = true
 
 [dev-dependencies]
+# tests/crash.rs kills the binary at each persistence point; a normal build of it has no such switch.
+emptyhand-core = { workspace = true, features = ["faults"] }
 portable-pty = "0.9.0"
 base64 = "0.23.1"
 emptyhand-testkit = { path = "../emptyhand-testkit" }

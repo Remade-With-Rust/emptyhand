@@ -8,13 +8,19 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+default = ["tls"]
+# https and wss, through rustls on aws-lc (built with cc and cmake): the only C in the tree. Without it the providers
+# still read and write their transcript formats and speak plain http, and an https address is refused.
+tls = ["dep:rustls", "dep:rustls-platform-verifier"]
+
 [dependencies]
 base64 = "0.23.1"
 emptyhand-api = { workspace = true }
 getrandom = "0.4.4"
 jiff = "1.1.1"
-rustls = "0.23.48"
-rustls-platform-verifier = "0.7.1"
+rustls = { version = "0.23.48", optional = true }
+rustls-platform-verifier = { version = "0.7.1", optional = true }
 serde_json = { workspace = true }
 sha1 = "0.11.0"
 sha2 = "0.11.3"

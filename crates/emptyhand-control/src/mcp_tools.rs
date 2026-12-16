@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use emptyhand_api::{Obj, Value, json, py};
-use emptyhand_core::ToolHost;
+use emptyhand_core::{ToolHost, ToolReply};
 
 use crate::mcp;
 
@@ -104,7 +104,7 @@ impl ToolHost for McpTools {
         self.specs.clone()
     }
 
-    fn call(&mut self, name: &str, args: &Value) -> Option<String> {
+    fn call(&mut self, name: &str, args: &Value) -> Option<ToolReply> {
         let (server, tool) = self.names.get(name).cloned()?;
         let args = if args.is_object() { args.clone() } else { Value::Object(Obj::new()) };
         if !self.open.contains_key(&server) {
@@ -113,11 +113,11 @@ impl ToolHost for McpTools {
                 Ok(c) => {
                     self.open.insert(server.clone(), c);
                 }
-                Err(e) => return Some(format!("{name}: {server} could not be reached: {e}")),
+                Err(e) => return Some(format!("{name}: {server} could not be reached: {e}").into()),
             }
         }
         let conn = self.open.get_mut(&server)?;
-        Some(match conn.call(&tool, &args) {
+        let text = match conn.call(&tool, &args) {
             Ok(r) => {
                 let text = mcp::result_text(&r, None);
                 if py::truthy(r.get("isError")) { format!("{name} failed: {text}") } else { text }
@@ -127,7 +127,8 @@ impl ToolHost for McpTools {
                 self.open.remove(&server);
                 format!("{name} failed: {e}")
             }
-        })
+        };
+        Some(text.into())
     }
 }
 

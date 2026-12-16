@@ -13,7 +13,7 @@ publish = false
 serde_json = { workspace = true }
 emptyhand-api = { workspace = true }
 emptyhand-core = { workspace = true }
-emptyhand-providers = { workspace = true }
+emptyhand-providers = { workspace = true, features = ["tls"] }
 emptyhand-session = { workspace = true }
 emptyhand-control = { workspace = true }
 emptyhand-testkit = { workspace = true }

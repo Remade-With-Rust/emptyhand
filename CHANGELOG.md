@@ -3,6 +3,26 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## Unreleased
+
+### Added
+
+- **The agent as a library.** `Agent::in_memory(provider, cfg, prompt)` runs a session inside another program, with
+  the program's own provider and tools. It reads and writes no file, reads no environment variable, and has no
+  shell. `items`, `meta`, the observer and cancelling work as usual.
+- **A tool can end the run.** A host's tool returns `ToolReply::Final(text)`, and `run_turn` returns
+  (`finished_by_tool`, text) without another model call. The reply's remaining calls are not run, and each gets a
+  result saying so.
+- `emptyhand-core` and `emptyhand-providers` have a `tls` feature, on by default. Without it no C is built: TLS
+  (rustls on aws-lc) was the only part that needed a compiler.
+
+### Changed
+
+- **Breaking for `ToolHost` implementors:** `call` returns `Option<ToolReply>` instead of `Option<String>`. A text
+  result is `Some(text.into())`.
+- The crash switch the kill-at-any-point test uses (`EMPTYHAND_CRASH_AT`) is compiled in only with the new `faults`
+  feature. No environment variable can end a normal build.
+
 ## 0.4.1 — 2026-12-13
 
 A documentation release: the corrected results below, on crates.io as well. No code change.

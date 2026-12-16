@@ -7,6 +7,7 @@
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
+#[cfg(feature = "tls")]
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
@@ -56,6 +57,7 @@ pub fn read_to_end_max<R: Read + ?Sized>(r: &mut R, max: usize) -> io::Result<Ve
     }
     Ok(out)
 }
+#[cfg(feature = "tls")]
 use rustls::{ClientConfig, ClientConnection, StreamOwned, pki_types::ServerName};
 
 /// A parsed `http(s)://host[:port]/path` URL.
@@ -189,6 +191,7 @@ pub(crate) fn dial(url: &Url, timeout: Duration, cancel: &Cancel) -> Result<(Con
     let (conn, _) = connect(url, proxy.as_ref(), timeout, cancel)?;
     let sock = match &conn {
         Conn::Plain(s) => s.try_clone(),
+        #[cfg(feature = "tls")]
         Conn::Tls(t) => t.sock.try_clone(),
     }
     .map_err(|e| io_error(&e))?;
@@ -197,6 +200,7 @@ pub(crate) fn dial(url: &Url, timeout: Duration, cancel: &Cancel) -> Result<(Con
 
 pub(crate) enum Conn {
     Plain(TcpStream),
+    #[cfg(feature = "tls")]
     Tls(Box<StreamOwned<ClientConnection, TcpStream>>),
 }
 
@@ -205,6 +209,7 @@ impl Conn {
     pub(crate) fn set_timeouts(&self, read: Option<Duration>, write: Option<Duration>) {
         let s = match self {
             Conn::Plain(s) => s,
+            #[cfg(feature = "tls")]
             Conn::Tls(t) => &t.sock,
         };
         let _ = s.set_read_timeout(read);
@@ -216,6 +221,7 @@ impl Read for Conn {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         match self {
             Conn::Plain(s) => s.read(buf),
+            #[cfg(feature = "tls")]
             // A peer that closes without close_notify ends the body, as Python's ssl module (suppress_ragged_eofs).
             Conn::Tls(s) => match s.read(buf) {
                 Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => Ok(0),
@@ -229,17 +235,20 @@ impl Write for Conn {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         match self {
             Conn::Plain(s) => s.write(buf),
+            #[cfg(feature = "tls")]
             Conn::Tls(s) => s.write(buf),
         }
     }
     fn flush(&mut self) -> io::Result<()> {
         match self {
             Conn::Plain(s) => s.flush(),
+            #[cfg(feature = "tls")]
             Conn::Tls(s) => s.flush(),
         }
     }
 }
 
+#[cfg(feature = "tls")]
 fn tls_config() -> Result<Arc<ClientConfig>, NetError> {
     static CONFIG: OnceLock<Result<Arc<ClientConfig>, String>> = OnceLock::new();
     CONFIG
@@ -283,6 +292,11 @@ fn tcp(host: &str, port: u16, timeout: Duration, cancel: &Cancel) -> Result<TcpS
 /// The connection to `target` (through `proxy` when there is one), and whether the request line takes an absolute
 /// URL (plain HTTP through a proxy).
 fn connect(target: &Url, proxy: Option<&Url>, timeout: Duration, cancel: &Cancel) -> Result<(Conn, bool), NetError> {
+    #[cfg(not(feature = "tls"))]
+    if target.https {
+        let why = format!("{} needs https, and this build has no TLS (the `tls` feature is off)", target.host);
+        return Err(NetError::new(NetKind::Tls, why));
+    }
     let sock = match proxy {
         None => tcp(&target.host, target.port, timeout, cancel)?,
         Some(p) => {
@@ -304,6 +318,11 @@ fn connect(target: &Url, proxy: Option<&Url>, timeout: Duration, cancel: &Cancel
     if !target.https {
         return Ok((Conn::Plain(sock), false));
     }
+    secure(sock, target)
+}
+
+#[cfg(feature = "tls")]
+fn secure(sock: TcpStream, target: &Url) -> Result<(Conn, bool), NetError> {
     let name = ServerName::try_from(target.host.clone())
         .map_err(|_| NetError::new(NetKind::Other, format!("invalid host name {:?}", target.host)))?;
     let conn = ClientConnection::new(tls_config()?, name).map_err(|e| tls_error(&e))?;
@@ -312,6 +331,11 @@ fn connect(target: &Url, proxy: Option<&Url>, timeout: Duration, cancel: &Cancel
         tls.conn.complete_io(&mut tls.sock).map_err(|e| io_error(&e))?;
     }
     Ok((Conn::Tls(Box::new(tls)), false))
+}
+
+#[cfg(not(feature = "tls"))]
+fn secure(_: TcpStream, _: &Url) -> Result<(Conn, bool), NetError> {
+    Err(NetError::new(NetKind::Tls, "this build has no TLS"))
 }
 
 fn proxy_for(target: &Url) -> Option<Url> {
@@ -502,6 +526,7 @@ impl Read for Framed {
 
 // ---- errors ------------------------------------------------------------------------------------------------------ //
 
+#[cfg(feature = "tls")]
 fn tls_error(e: &rustls::Error) -> NetError {
     match e {
         rustls::Error::InvalidCertificate(c) => {
@@ -513,6 +538,7 @@ fn tls_error(e: &rustls::Error) -> NetError {
 
 /// What an I/O error means to the retry policy.
 pub fn io_error(e: &io::Error) -> NetError {
+    #[cfg(feature = "tls")]
     if let Some(t) = e.get_ref().and_then(|i| i.downcast_ref::<rustls::Error>()) {
         return tls_error(t);
     }

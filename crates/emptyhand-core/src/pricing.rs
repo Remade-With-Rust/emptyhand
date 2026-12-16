@@ -47,13 +47,18 @@ pub fn cached_pricing(model: Option<&Value>) -> Option<Obj> {
 
 /// The rate table for a model: the config's own, the built-in one, or the synced catalog's.
 pub fn pricing_for(cfg: &Obj) -> Option<Obj> {
+    known_pricing(cfg).or_else(|| cached_pricing(cfg.get("model")))
+}
+
+/// `pricing_for` without the synced catalog, which is a file in Emptyhand's home.
+pub fn known_pricing(cfg: &Obj) -> Option<Obj> {
     if let Some(Value::Object(p)) = cfg.get("pricing_per_token").filter(|p| py::truthy(Some(p))) {
         return Some(p.clone());
     }
     if let Some(Value::Object(p)) = text::pricing().get(&base_model(cfg.get("model"))) {
         return Some(p.clone());
     }
-    cached_pricing(cfg.get("model"))
+    None
 }
 
 #[cfg(test)]

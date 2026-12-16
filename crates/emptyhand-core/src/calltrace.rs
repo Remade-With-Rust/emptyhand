@@ -47,6 +47,8 @@ pub fn mark_cache_points(items: &[Value], points: Option<&[usize]>) -> Vec<Value
 }
 
 pub struct Trace {
+    /// Off for an in-memory session: requests are numbered and nothing is kept.
+    on: bool,
     blobs: PathBuf,
     requests: PathBuf,
     seen: HashSet<String>,
@@ -55,6 +57,18 @@ pub struct Trace {
 }
 
 impl Trace {
+    /// A trace that keeps nothing, for a session that writes no files.
+    pub fn off() -> Self {
+        Self {
+            on: false,
+            blobs: PathBuf::new(),
+            requests: PathBuf::new(),
+            seen: HashSet::new(),
+            n: 0,
+            last: Vec::new(),
+        }
+    }
+
     pub fn new(dir: &Path) -> Self {
         let _ = fs::create_dir_all(dir);
         let blobs = dir.join("blobs.jsonl");
@@ -68,7 +82,7 @@ impl Trace {
                 }
             }
         }
-        let mut t = Self { blobs, requests, seen, n: 0, last: Vec::new() };
+        let mut t = Self { on: true, blobs, requests, seen, n: 0, last: Vec::new() };
         for rec in read_lines(&t.requests) {
             if rec.get("kind").and_then(Value::as_str) == Some("request") {
                 t.n = rec.get("n").and_then(Value::as_u64).unwrap_or(t.n);
@@ -83,7 +97,7 @@ impl Trace {
     pub fn put(&mut self, v: &Value) -> String {
         let text = compact(v);
         let h = sha_hex(text.as_bytes());
-        if !self.seen.contains(&h) {
+        if self.on && !self.seen.contains(&h) {
             append(&self.blobs, &format!("{{\"h\":\"{h}\",\"v\":{text}}}"));
             self.seen.insert(h.clone());
         }
@@ -92,6 +106,10 @@ impl Trace {
 
     /// Record a request about to be sent; returns its number.
     pub fn request(&mut self, body: &Value, key: &str, turn: i64, cache_points: Option<&[usize]>) -> u64 {
+        if !self.on {
+            self.n += 1;
+            return self.n;
+        }
         let items: &[Value] = body.get(key).and_then(Value::as_array).map_or(&[], Vec::as_slice);
         let hs: Vec<String> = items.iter().map(|it| self.put(it)).collect();
         let mut keep = 0;
@@ -124,6 +142,9 @@ impl Trace {
     }
 
     pub fn response(&mut self, n: u64, ok: bool, mut fields: Obj) {
+        if !self.on {
+            return;
+        }
         if let Some(Value::Array(out)) = fields.get("output").cloned() {
             let hs: Vec<Value> = out.iter().map(|it| json!(self.put(it))).collect();
             fields.insert("output".into(), Value::Array(hs));
@@ -147,6 +168,9 @@ impl Trace {
     }
 
     pub fn edit(&mut self, turn: i64, when: &str, old: &[Value], new: &[Value]) {
+        if !self.on {
+            return;
+        }
         let before: Vec<String> = old.iter().map(|it| self.put(it)).collect();
         let after: Vec<String> = new.iter().map(|it| self.put(it)).collect();
         let removed: Vec<&String> = before.iter().filter(|h| !after.contains(h)).collect();
@@ -156,6 +180,9 @@ impl Trace {
     }
 
     fn write(&self, rec: &Value) {
+        if !self.on {
+            return;
+        }
         append(&self.requests, &compact(rec));
     }
 }

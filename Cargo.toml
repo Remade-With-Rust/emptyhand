@@ -14,7 +14,8 @@ authors = ["Emptyhand contributors"]
 
 [workspace.dependencies]
 emptyhand-api = { path = "crates/emptyhand-api", version = "0.4.1" }
-emptyhand-providers = { path = "crates/emptyhand-providers", version = "0.4.1" }
+# No default features here, so `emptyhand-core --no-default-features` really has no TLS; every other crate names `tls`.
+emptyhand-providers = { path = "crates/emptyhand-providers", version = "0.4.1", default-features = false }
 emptyhand-core = { path = "crates/emptyhand-core", version = "0.4.1" }
 emptyhand-session = { path = "crates/emptyhand-session", version = "0.4.1" }
 emptyhand-alloc = { path = "crates/emptyhand-alloc", version = "0.4.1" }

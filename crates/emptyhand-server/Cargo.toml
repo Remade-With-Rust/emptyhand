@@ -14,7 +14,7 @@ include = ["Cargo.toml", "build.rs", "src/**", "web/**", "LICENSE", "THIRD_PARTY
 serde_json = { workspace = true }
 emptyhand-api = { workspace = true }
 emptyhand-core = { workspace = true }
-emptyhand-providers = { workspace = true }
+emptyhand-providers = { workspace = true, features = ["tls"] }
 emptyhand-session = { workspace = true }
 emptyhand-store = { workspace = true }
 emptyhand-control = { workspace = true }

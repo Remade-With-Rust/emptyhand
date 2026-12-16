@@ -8,6 +8,13 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+default = ["tls"]
+# The built-in providers' TLS. A program that embeds the agent with a provider of its own turns it off, and no C is built.
+tls = ["emptyhand-providers/tls"]
+# The kill-at-any-point test's crash switch (`EMPTYHAND_CRASH_AT`), which ends the process. Tests only.
+faults = []
+
 [dependencies]
 emptyhand-api = { workspace = true }
 emptyhand-providers = { workspace = true }
