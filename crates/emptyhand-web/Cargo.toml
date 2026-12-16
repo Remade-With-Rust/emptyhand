@@ -17,7 +17,7 @@ js-sys = "0.3"
 futures-util = "0.3"
 futures-channel = "0.3"
 # the house regex engine (Oniguruma remade): md.js's patterns as they are. No allocator of its own in a page.
-rusty_expressions = { version = "0.2.6", default-features = false }
+rusty_expressions = { version = "0.2.7", default-features = false }
 serde_json = { version = "1.0.151", features = ["preserve_order"] }
 web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Location", "History",
     "EventSource", "MessageEvent", "Request", "RequestInit", "Response", "Headers", "Url", "UrlSearchParams",

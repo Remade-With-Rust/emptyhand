@@ -22,6 +22,7 @@ format or a crate's API; a patch release (0.x.y) does not.
   result is `Some(text.into())`.
 - The crash switch the kill-at-any-point test uses (`EMPTYHAND_CRASH_AT`) is compiled in only with the new `faults`
   feature. No environment variable can end a normal build.
+- The regex engine, `rusty_expressions`, goes from 0.2.6 to 0.2.7. Results are unchanged.
 
 ## 0.4.1 — 2026-12-13
 

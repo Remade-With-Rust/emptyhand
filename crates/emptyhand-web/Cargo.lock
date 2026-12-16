@@ -2371,9 +2371,9 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "rusty_expressions"
-version = "0.2.6"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56c1572ec4e5117c0aeb75c51fa1736149a17a3e56c01ef5390339b6afe41d85"
+checksum = "587c19006e266003f9d835842241a5d497a0517a7a0f78fc7e74838b05d8c77c"
 
 [[package]]
 name = "ryu"
