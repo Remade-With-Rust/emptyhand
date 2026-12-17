@@ -3,6 +3,16 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
+## Unreleased
+
+### Fixed
+
+- **A busy service is waited for.** A 429 whose error type is `rate_limit_error` is now retried even when the service
+  adds a code of its own. Before, such a refusal without a `Retry-After` header ended the run.
+- A rate limit that names no time is waited out for 4, 8, 16, 32 and 60 seconds, about two minutes with the default
+  five retries. Before, the waits came to about 6 seconds. `stream_max_retries` and `retry_budget_s` still set the
+  limit, 0 retries still means none, and an account out of credit is still not retried.
+
 ## 0.5.0 — 2026-12-16
 
 ### Added

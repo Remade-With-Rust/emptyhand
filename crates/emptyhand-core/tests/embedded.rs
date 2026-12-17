@@ -17,6 +17,8 @@ enum Step {
     /// Tool calls: (name, arguments).
     Calls(Vec<(&'static str, Value)>),
     Http(u16, &'static str),
+    /// The service's 429 for "busy", with no Retry-After.
+    Busy(&'static str),
     /// Answer nothing until the run is cancelled.
     UntilCancelled,
 }
@@ -95,6 +97,7 @@ impl Provider for Scripted {
             Step::Http(status, body) => {
                 return Err(SendError::Http { status, body: body.into(), retry_after: Some(0.01) });
             }
+            Step::Busy(body) => return Err(SendError::Http { status: 429, body: body.into(), retry_after: None }),
             Step::UntilCancelled => {
                 self.waiting.store(true, Ordering::SeqCst);
                 let started = Instant::now();
@@ -202,6 +205,84 @@ fn a_cancel_from_another_thread_ends_the_turn_at_once() {
     assert!(cancelled_at.elapsed() < Duration::from_secs(2), "{:?}", cancelled_at.elapsed());
     r.agent.interrupted(); // as an interface does: closes open calls and clears the cancel
     assert_eq!(r.agent.submit("Go on", vec![]).expect("not cancelled").1, "Back.");
+}
+
+/// A rate limit in its type, under a code of the service's own.
+const BUSY: &str = r#"{"error":{"message":"The model is receiving too many requests. Please retry shortly.","type":"rate_limit_error","code":"model_rejected_request"}}"#;
+
+/// The waits the observer is told of.
+fn waits(a: &mut Agent) -> Arc<Mutex<Vec<f64>>> {
+    let waits: Arc<Mutex<Vec<f64>>> = Arc::default();
+    let seen = Arc::clone(&waits);
+    a.io.observer = Some(Box::new(move |kind, e| {
+        if kind == "retry" {
+            seen.lock().expect("waits").push(e["wait_s"].as_f64().unwrap_or(-1.0));
+        }
+    }));
+    waits
+}
+
+#[test]
+fn a_busy_service_is_waited_for() {
+    let mut r = run_with(vec![Step::Busy(BUSY), Step::Say("42.")], json!({"model": "house-model"}));
+    let waits = waits(&mut r.agent);
+    assert_eq!(r.agent.submit("How many?", vec![]).expect("not cancelled"), ("replied".into(), "42.".into()));
+    let waits = waits.lock().expect("waits").clone();
+    assert!(waits.len() == 1 && (3.5..4.5).contains(&waits[0]), "{waits:?}");
+}
+
+/// A host that retries in its own provider sets 0, and gets every refusal back at once, with the service's message.
+#[test]
+fn zero_retries_means_one_request() {
+    let cfg = json!({"model": "house-model", "stream_max_retries": 0, "request_max_retries": 0});
+    for body in
+        [BUSY, r#"{"error":{"message":"The model is receiving too many requests.","code":"rate_limit_exceeded"}}"#]
+    {
+        let mut r = run_with(vec![Step::Busy(body)], cfg.clone());
+        let waits = waits(&mut r.agent);
+        let (status, text) = r.agent.submit("How many?", vec![]).expect("not cancelled");
+        assert_ne!(status, "replied");
+        assert!(text.contains("The model is receiving too many requests."), "{text}");
+        assert_eq!((r.sent.lock().expect("sent").len(), waits.lock().expect("waits").len()), (1, 0));
+    }
+}
+
+#[test]
+fn when_retries_run_out_the_services_own_message_is_shown() {
+    let cfg = json!({"model": "house-model", "stream_max_retries": 1});
+    let mut r = run_with(vec![Step::Busy(BUSY), Step::Busy(BUSY)], cfg);
+    let (_, text) = r.agent.submit("How many?", vec![]).expect("not cancelled");
+    assert!(
+        text.contains("The model is receiving too many requests.") && text.contains("still after retrying"),
+        "{text}"
+    );
+    assert_eq!(r.sent.lock().expect("sent").len(), 2);
+}
+
+#[test]
+fn an_account_out_of_credit_is_not_retried() {
+    let body = r#"{"error":{"message":"No credit left.","type":"rate_limit_error","code":"insufficient_quota"}}"#;
+    let mut r = run_with(vec![Step::Busy(body)], json!({"model": "house-model"}));
+    let (_, text) = r.agent.submit("How many?", vec![]).expect("not cancelled");
+    assert!(text.contains("No credit left."), "{text}");
+    assert_eq!(r.sent.lock().expect("sent").len(), 1);
+}
+
+#[test]
+fn a_cancel_ends_the_wait_for_a_busy_service() {
+    let mut r = run_with(vec![Step::Busy(BUSY)], json!({"model": "house-model"}));
+    let cancel = r.agent.cancel_handle();
+    let at: Arc<Mutex<Option<Instant>>> = Arc::default();
+    let set = Arc::clone(&at);
+    r.agent.io.observer = Some(Box::new(move |kind, _| {
+        if kind == "retry" {
+            *set.lock().expect("at") = Some(Instant::now());
+            cancel.cancel();
+        }
+    }));
+    assert!(matches!(r.agent.submit("How many?", vec![]), Err(Cancelled)));
+    let waited = at.lock().expect("at").expect("a retry").elapsed();
+    assert!(waited < Duration::from_secs(2), "{waited:?}");
 }
 
 #[test]

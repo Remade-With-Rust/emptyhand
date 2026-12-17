@@ -1250,12 +1250,7 @@ impl Agent {
                         return Err(CallErr::Model(e));
                     }
                     // HTTP 5xx has already used its request retries. Only server advice permits another batch.
-                    let rate_limit = matches!(e.code.as_deref(), Some("rate_limit_exceeded" | "rate_limit_error"));
-                    if !(st == 408
-                        || st == 409
-                        || (st == 429 && rate_limit)
-                        || ((st == 429 || st >= 500) && ra.is_some()))
-                    {
+                    if !(st == 408 || st == 409 || e.rate_limited() || ((st == 429 || st >= 500) && ra.is_some())) {
                         let g = self.gave_up_model(&e);
                         return Err(CallErr::Model(g));
                     }
@@ -1334,7 +1329,8 @@ impl Agent {
                 }
                 break;
             }
-            let wait = retry_after.unwrap_or_else(|| retry_delay(retries));
+            let delay = if status == Some(429) { busy_delay } else { retry_delay };
+            let wait = retry_after.unwrap_or_else(|| delay(retries));
             if !self.backoff(wait, &reason, retries, status, &detail, "stream", Some(limit))? {
                 break;
             }
@@ -2149,6 +2145,12 @@ impl Agent {
             }
         }
     }
+}
+
+/// The wait after a rate limit that names no time: 4, 8, 16, 32, then 60 seconds. The default five retries last about
+/// two minutes; a service that is busy, or counts by the minute, outlasts the few seconds of `retry_delay`.
+fn busy_delay(attempt: u32) -> f64 {
+    (4.0 * 2f64.powi(attempt.min(4) as i32)).min(60.0) * (0.9 + fastrand::f64() * 0.2)
 }
 
 fn retry_delay(attempt: u32) -> f64 {

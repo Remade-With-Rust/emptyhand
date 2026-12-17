@@ -64,6 +64,16 @@ impl ModelError {
         Self { status, code: error_code(&body), body, retried_s: 0.0 }
     }
 
+    /// An HTTP 429 that says it is a rate limit, in its code or its type. A service can put its own code beside the
+    /// type: `{"type": "rate_limit_error", "code": "model_rejected_request"}`.
+    pub fn rate_limited(&self) -> bool {
+        let named = |c: Option<&str>| matches!(c, Some("rate_limit_exceeded" | "rate_limit_error"));
+        self.status == 429
+            && (named(self.code.as_deref())
+                || serde_json::from_str::<Value>(&self.body)
+                    .is_ok_and(|v| named(v.pointer("/error/type").and_then(Value::as_str))))
+    }
+
     pub fn rejects_transcript_edit(&self) -> bool {
         if self.status == 400 {
             return true;
@@ -226,6 +236,17 @@ mod tests {
             error_code(r#"{"error": {"message": "x", "type": "invalid_request_error"}}"#).as_deref(),
             Some("invalid_request_error")
         );
+    }
+
+    #[test]
+    fn rate_limits() {
+        let own_code = r#"{"error":{"message":"Please retry shortly.","type":"rate_limit_error","code":"model_rejected_request"}}"#;
+        assert!(ModelError::new(429, own_code).rate_limited());
+        assert!(ModelError::new(429, r#"{"error":{"type":"requests","code":"rate_limit_exceeded"}}"#).rate_limited());
+        assert!(ModelError::new(429, r#"{"type":"error","error":{"type":"rate_limit_error"}}"#).rate_limited());
+        assert!(!ModelError::new(400, own_code).rate_limited());
+        assert!(!ModelError::new(429, r#"{"error":{"type":"billing","code":"no_credit"}}"#).rate_limited());
+        assert!(!ModelError::new(429, "slow down").rate_limited());
     }
 
     #[test]
