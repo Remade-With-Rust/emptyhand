@@ -3,7 +3,7 @@
 Emptyhand follows semantic versioning. Below 1.0, a minor release (0.x) may change the command line, the session
 format or a crate's API; a patch release (0.x.y) does not.
 
-## Unreleased
+## 0.5.1 — 2026-12-16
 
 ### Fixed
 
