@@ -1996,9 +1996,9 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "spacedb-store"
-version = "0.7.4"
+version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ab4eefb00d4ffbefbc0b75acc8a9c965a41e614a29e531e024296c8b67a9b2d"
+checksum = "06bdeaf5f285167fd083762cb131b8f13b384e6e35d79855817667475ea40829"
 dependencies = [
  "aes-gcm",
  "blake3",
