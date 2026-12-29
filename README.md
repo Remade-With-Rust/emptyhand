@@ -4,7 +4,7 @@
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![remade with rust](https://img.shields.io/badge/remade--with--rust-portfolio-orange.svg)](https://github.com/Remade-With-Rust)
 
-### In The Wild
+### In The Wild with 1,653 Active Installs
 > [MATA Network](https://mata.network) is Emptyhand's primary production target. Emptyhand is the agent harness for
 > its distributed cloud, where every user's data stays theirs. MATA runs on machines nobody owns centrally: Windows,
 > macOS and Linux desktops and headless mesh nodes. Its users assume nothing they type leaves their device. A harness
