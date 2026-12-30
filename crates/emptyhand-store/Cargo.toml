@@ -16,7 +16,7 @@ emptyhand-session = { workspace = true }
 oxicode = "0.2.6"
 serde = { version = "1.0.230", features = ["derive"] }
 sha2 = "0.11.3"
-spacedb-store = "0.7.4"
+spacedb-store = "0.8.1"
 
 [lints]
 workspace = true
