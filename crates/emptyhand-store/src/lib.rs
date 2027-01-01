@@ -377,7 +377,9 @@ impl Drop for Recorder {
 // ---- the index the lists read ------------------------------------------------------------------------------------ //
 
 /// One session in the lists: what `sessions`, `-c` and the resume picker show and sort by.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, oxicode::Encode, oxicode::Decode)]
+#[derive(
+    Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, rusty_bincode::Encode, rusty_bincode::Decode,
+)]
 pub struct Entry {
     pub id: String,
     pub cwd: String,
@@ -455,14 +457,14 @@ impl Encoding {
     pub fn encode(self, e: &Entry) -> Result<Vec<u8>> {
         match self {
             Encoding::Json => serde_json::to_vec(e).map_err(err),
-            Encoding::Oxicode => oxicode::encode_to_vec(e).map_err(err),
+            Encoding::Oxicode => rusty_bincode::encode_to_vec(e).map_err(err),
         }
     }
 
     pub fn decode(self, b: &[u8]) -> Result<Entry> {
         match self {
             Encoding::Json => serde_json::from_slice(b).map_err(err),
-            Encoding::Oxicode => oxicode::decode_value(b).map_err(err),
+            Encoding::Oxicode => rusty_bincode::decode_value(b).map_err(err),
         }
     }
 
@@ -645,6 +647,43 @@ mod tests {
             assert!(idx.list().expect("list").is_empty());
         }
         let _ = std::fs::remove_dir_all(&home);
+    }
+
+    /// The bytes oxicode 0.2.6 wrote for these entries (checked against it when moving to rusty_bincode): an index
+    /// written before the move still reads, and one written after reads in 0.5.1.
+    #[test]
+    fn binary_index_entries_keep_oxicodes_bytes() {
+        for (project, hex) in [
+            (
+                None,
+                "0a32303236313230392d31022f77000163047420c3bc01060469646c65000000000000f83f080a0203000000000000d03f",
+            ),
+            (
+                Some("proj"),
+                "0a32303236313230392d31022f77010470726f6a0163047420c3bc01060469646c65000000000000f83f080a0203000000000000d03f",
+            ),
+        ] {
+            let e = Entry {
+                id: "20261209-1".into(),
+                cwd: "/w".into(),
+                project: project.map(Into::into),
+                created: "c".into(),
+                title: "t \u{fc}".into(),
+                interactive: true,
+                turns: 3,
+                status: "idle".into(),
+                updated: 1.5,
+                model_calls: 4,
+                input_tokens: 5,
+                cached_tokens: 1,
+                output_tokens: -2,
+                cost_usd: 0.25,
+            };
+            let old: Vec<u8> =
+                (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect();
+            assert_eq!(Encoding::Oxicode.encode(&e).expect("encode"), old);
+            assert_eq!(Encoding::Oxicode.decode(&old).expect("decode"), e);
+        }
     }
 }
 

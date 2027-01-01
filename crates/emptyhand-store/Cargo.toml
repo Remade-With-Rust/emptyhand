@@ -13,7 +13,7 @@ serde_json = { workspace = true }
 emptyhand-api = { workspace = true }
 emptyhand-core = { workspace = true }
 emptyhand-session = { workspace = true }
-oxicode = "0.2.6"
+rusty_bincode = "0.3"
 serde = { version = "1.0.230", features = ["derive"] }
 sha2 = "0.11.3"
 spacedb-store = "0.8.1"
